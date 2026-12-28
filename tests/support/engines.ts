@@ -49,3 +49,31 @@ export function lockPdf(bytes: Uint8Array, password: string): Uint8Array<ArrayBu
   return saved.asUint8Array().slice() as Uint8Array<ArrayBuffer>;
 }
 
+
+/** Everything inside a file as plain words, unpacked, so a test can look for things that should be gone. */
+export function everythingIn(bytes: Uint8Array): string {
+  const document = openForTest(bytes);
+  const parts: string[] = [];
+  for (let number = 1; number < document.countObjects(); number++) {
+    const object = document.newIndirect(number);
+    parts.push(String(object.resolve()));
+    if (object.isStream()) parts.push(object.readStream().asString());
+  }
+  return parts.join("\n");
+}
+
+/** Where a piece of text shows up on a page, in points from the top left of the shown page. */
+export function findText(bytes: Uint8Array, page: number, wanted: string) {
+  const loaded = openForTest(bytes).loadPage(page);
+  const [left, top] = loaded.getBounds();
+  interface Line {
+    text: string;
+    bbox: { x: number; y: number; w: number; h: number };
+    wmode: number;
+  }
+  const blocks = (JSON.parse(loaded.toStructuredText("").asJSON()) as { blocks: { lines?: Line[] }[] }).blocks;
+  const line = blocks.flatMap(({ lines }) => lines ?? []).find(({ text }) => text.trim() === wanted);
+  if (!line) return undefined;
+  const { x, y, w, h } = line.bbox;
+  return { left: x - left, top: y - top, right: x + w - left, bottom: y + h - top };
+}

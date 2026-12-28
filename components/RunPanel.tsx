@@ -1,0 +1,140 @@
+import type { ProblemCode } from "@/engines/errors";
+import type { JobStage } from "@/lib/jobs/protocol";
+import type { OutputFacts, TaskView, ToolRun } from "@/lib/jobs/use-tool-run";
+import { formatSize, plural } from "@/lib/files/format";
+import { problems } from "@/lib/messages";
+import { Button } from "./Button";
+import { FileName } from "./FileName";
+import { Message } from "./Message";
+import { ProgressLine } from "./ProgressLine";
+import styles from "./RunPanel.module.css";
+
+const stageWords: Record<JobStage, string> = {
+  waiting: "Waiting",
+  loading: "Loading the PDF tools",
+  working: "Reading the file",
+  writing: "Making the new file",
+  joining: "Joining files",
+  restoring: "Restoring bookmarks and links",
+  checking: "Checking the new file",
+  packing: "Packing the ZIP",
+};
+
+const Facts = ({ pages, size }: OutputFacts) => (
+  <p className={styles.facts}>
+    {plural(pages, "page")}, {formatSize(size)}
+  </p>
+);
+
+function Working({ task }: { task: TaskView }) {
+  const { state } = task;
+  return (
+    <>
+      <FileName name={task.name} />
+      {state.status === "working" && <ProgressLine label={stageWords[state.progress.stage]} percent={state.progress.percent} />}
+      {state.status === "done" && <Message kind="success" title="Finished" />}
+      {state.status === "failed" && <Message kind="error" title={problems[state.code].cause} />}
+    </>
+  );
+}
+
+/** A finished file, or the reason why there is none. */
+interface Row {
+  id: string;
+  index: number;
+  name: string;
+  output?: OutputFacts;
+  code?: ProblemCode;
+}
+
+/** Shows progress while the jobs of a tool run, and then the finished files. */
+export function RunPanel({ run }: { run: ToolRun }) {
+  const { step } = run;
+  if (step.name === "editing") return null;
+  const [first] = step.tasks;
+
+  if (step.name === "working") {
+    if (step.tasks.length === 1 && first) {
+      return (
+        <div className={styles.box}>
+          <Working task={first} />
+        </div>
+      );
+    }
+    return (
+      <ul className={styles.list} aria-label="Progress">
+        {step.tasks.map((task) => (
+          <li key={task.id} className={styles.row}>
+            <div className={styles.wide}>
+              <Working task={task} />
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  const rows = step.tasks.flatMap(({ id, name, state }): Row[] =>
+    state.status === "done"
+      ? state.outputs.map((output, index) => ({ id, index, output, name: output.name }))
+      : state.status === "failed"
+        ? [{ id, index: 0, code: state.code, name }]
+        : [],
+  );
+  const finished = rows.filter(({ output }) => output);
+  const [only] = rows;
+
+  if (rows.length === 1 && only?.output) {
+    return (
+      <div className={styles.box}>
+        <div className={styles.result}>
+          <Message kind="success" title="Your PDF is ready">
+            <FileName name={only.name} />
+            <Facts {...only.output} />
+          </Message>
+          <Button look="main" icon="download" onClick={() => run.download(only.id, only.index)} data-next>
+            Download
+          </Button>
+        </div>
+        {first?.state.status === "done" && first.state.bookmarksLost && (
+          <Message kind="warning" title="Bookmarks could not be kept.">
+            <p>All pages are there, but the new file has no bookmarks.</p>
+          </Message>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <div className={styles.box}>
+        <Message kind="success" title={finished.length === 1 ? "1 PDF is ready" : `${finished.length.toLocaleString("en")} PDFs are ready`}>
+          <p>{finished.length > 1 ? "Download them together as one ZIP, or one by one." : "You can download it below."}</p>
+        </Message>
+      </div>
+      <ul className={styles.list} aria-label="New files">
+        {rows.map(({ id, index, output, code, name }) => (
+          <li key={`${id}-${index}`} className={styles.row}>
+            <FileName name={name} />
+            {output ? (
+              <>
+                <Button icon="download" aria-label={`Download ${name}`} onClick={() => run.download(id, index)} data-next={finished.length === 1 || undefined}>
+                  Download
+                </Button>
+                <Facts {...output} />
+              </>
+            ) : (
+              code && (
+                <div className={styles.wide}>
+                  <Message kind={code === "cancelled" ? "info" : "error"} title={problems[code].cause}>
+                    {code !== "cancelled" && <p>{problems[code].next}</p>}
+                  </Message>
+                </div>
+              )
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

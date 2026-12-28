@@ -17,10 +17,13 @@ export function downloadFile({ name, file }: NamedFile) {
 }
 
 /** Packs files into one ZIP. PDFs are already compressed, so they are stored as they are. */
-export async function packZip(files: NamedFile[]): Promise<Blob> {
+export async function packZip(files: NamedFile[], onPercent: (percent: number) => void = () => {}): Promise<Blob> {
   const { default: JSZip } = await import("jszip");
   const zip = new JSZip();
   const names = uniqueNames(files.map(({ name }) => name));
   files.forEach(({ file }, index) => zip.file(names[index] ?? `file-${index}`, file));
-  return zip.generateAsync({ type: "blob", compression: "STORE" });
+  let shown = -1;
+  return zip.generateAsync({ type: "blob", compression: "STORE" }, ({ percent }) => {
+    if (Math.floor(percent) > shown) onPercent((shown = Math.floor(percent)));
+  });
 }

@@ -2,7 +2,7 @@ import { open, rm, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { describePdf, lockPdf } from "../support/engines";
 import { plainPdf, richPdf } from "../support/make-pdf";
-import { addFiles, downloadBytes, dropFiles, openMerge, pdfFile, rowNames, rows } from "./helpers";
+import { addFiles, downloadBytes, dropFiles, openMerge, openPage, pdfFile, rowNames, rows } from "./helpers";
 
 let complaints: string[] = [];
 test.beforeEach(({ page }) => {
@@ -54,7 +54,7 @@ test("takes dropped files, and shows the options only once there are files", asy
 });
 
 test("files added on the home page move into the tool that opens", async ({ page }) => {
-  await page.goto("/");
+  await openPage(page, "/");
   await dropFiles(page, [two]);
   await expect(page.getByRole("heading", { name: "Now choose a tool below" })).toBeVisible();
   await addFiles(page, [one]);
@@ -72,7 +72,7 @@ test("files added on the home page move into the tool that opens", async ({ page
 });
 
 test("removing all files on the home page starts over", async ({ page }) => {
-  await page.goto("/");
+  await openPage(page, "/");
   await addFiles(page, [one, two]);
   await page.getByRole("button", { name: "Remove all" }).click();
   await expect(page.getByRole("button", { name: "Choose PDF files" })).toBeFocused();

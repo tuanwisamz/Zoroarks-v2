@@ -25,7 +25,7 @@ export const problems: Record<ProblemCode, ProblemText> = {
   },
   "incomplete-result": {
     cause: "The finished file was missing pages, so it was not kept.",
-    next: "Try again. If it happens again, remove one file at a time to find the cause.",
+    next: "Try again. If it happens again, one of the files may be damaged.",
   },
   "engine-load": { cause: "The PDF tools could not start.", next: "Reload this page and try again." },
   "engine-failed": { cause: "Something went wrong while working on the files.", next: "Try again, or remove the last file you added." },

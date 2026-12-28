@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { devices, expect, test, type Page } from "@playwright/test";
 import { lockPdf } from "../support/engines";
 import { plainPdf } from "../support/make-pdf";
-import { addFiles, openMerge, pdfFile } from "./helpers";
+import { addFiles, openMerge, openPage, pdfFile } from "./helpers";
 
 const problemsOn = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
@@ -13,7 +13,7 @@ const scrollsSideways = (page: Page) => page.evaluate(() => document.documentEle
 
 for (const theme of ["light", "dark"]) {
   test(`has no accessibility problems in ${theme} mode`, async ({ page }) => {
-    await page.goto("/");
+    await openPage(page, "/");
     if (theme === "dark") await page.getByRole("switch", { name: "Dark mode" }).click();
     expect(await problemsOn(page)).toEqual([]);
     await addFiles(page, [pdfFile("c.pdf", plainPdf({ pages: 1, label: "C" }))]);
@@ -40,7 +40,7 @@ for (const theme of ["light", "dark"]) {
 }
 
 test("opens in light mode, and remembers dark mode without flashing", async ({ page }) => {
-  await page.goto("/");
+  await openPage(page, "/");
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(await background()).toBe("rgb(47, 70, 50)");
   await page.getByRole("switch", { name: "Dark mode" }).click();
@@ -53,10 +53,10 @@ test("opens in light mode, and remembers dark mode without flashing", async ({ p
 });
 
 test("shows all 19 tools, and opens only the finished ones", async ({ page }) => {
-  await page.goto("/");
+  await openPage(page, "/");
   await expect(page.locator("main").getByRole("listitem")).toHaveCount(19);
-  await expect(page.locator("main").getByRole("link")).toHaveCount(1);
-  await expect(page.getByText("Not ready yet")).toHaveCount(18);
+  await expect(page.locator("main").getByRole("link")).toHaveCount(8);
+  await expect(page.getByText("Not ready yet")).toHaveCount(11);
   for (const width of [1280, 960, 700]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await scrollsSideways(page)).toBe(false);
@@ -65,7 +65,7 @@ test("shows all 19 tools, and opens only the finished ones", async ({ page }) =>
 
 test("long file names stay inside the home page panel", async ({ page }) => {
   const name = `${"A very long file name from a scanner ".repeat(5)}final version 2.pdf`;
-  await page.goto("/");
+  await openPage(page, "/");
   await addFiles(page, [pdfFile(name, plainPdf({ pages: 1, label: "A" }))]);
   const remove = page.getByRole("button", { name: "Remove", exact: true });
   for (const width of [1280, 960, 700]) {

@@ -21,7 +21,8 @@ async function compileMupdf(onPercent: (percent: number) => void): Promise<WebAs
   return WebAssembly.compileStreaming(new Response(counted, { headers: { "Content-Type": "application/wasm" } }));
 }
 
-function loadEngine(onPercent: (percent: number) => void) {
+/** Downloads and compiles MuPDF once. Every worker then gets the same compiled copy. */
+export function loadEngine(onPercent: (percent: number) => void = () => {}) {
   engine ??= compileMupdf(onPercent).catch((error: unknown) => {
     // Forget the failure, so "Try again" really tries again.
     engine = undefined;

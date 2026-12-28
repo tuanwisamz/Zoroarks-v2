@@ -16,6 +16,9 @@
   --page-width: 1200px;
   --options-width: 320px;
   --drop-width: 800px;
+  --preview-width: 160px;
+  --preview-height: 226px;
+  --shade: rgb(0 0 0 / 0.55);
 
   /* Text. system-ui covers letters the two fonts lack. */
   --font-title: "Federo", system-ui, sans-serif;

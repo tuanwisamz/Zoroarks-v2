@@ -2,7 +2,7 @@
 
 A web app for converting and organizing PDFs, Office documents and photos. It runs on your own computer, inside your browser. Your files are never uploaded.
 
-> **Status: early.** Merge works. The other 18 tools are not built yet.
+> **Status: early.** The Organize tools and page numbers work. The other 11 tools are not built yet.
 
 ## Why Zoroarks
 
@@ -11,7 +11,9 @@ A web app for converting and organizing PDFs, Office documents and photos. It ru
 - **Safe for your files.** Your originals are never changed.
 - **Free and open source.** No paid version.
 
-## Planned features
+## Features
+
+Ready now: everything under Organize PDFs, and page numbers. The rest is planned.
 
 | Group | Tools |
 |---|---|

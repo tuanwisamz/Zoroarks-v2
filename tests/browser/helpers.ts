@@ -7,10 +7,14 @@ export async function addFiles(page: Page, files: ReturnType<typeof pdfFile>[] |
   await page.getByTestId("file-picker").setInputFiles(files as string[]);
 }
 
-export async function openMerge(page: Page) {
-  await page.goto("/tools/merge");
+/** Opens a page and waits until React runs it. Before that, buttons show but do nothing. */
+export async function openPage(page: Page, address: string) {
+  await page.goto(address);
   await expect(page.getByRole("button", { name: "Choose PDF files" })).toBeVisible();
+  await page.waitForFunction(() => Object.keys(document.querySelector("[data-add-files]") ?? {}).some((key) => key.startsWith("__react")));
 }
+
+export const openMerge = (page: Page) => openPage(page, "/tools/merge");
 
 /** Drops files the way a person does, instead of using the file picker. */
 export async function dropFiles(page: Page, files: ReturnType<typeof pdfFile>[]) {

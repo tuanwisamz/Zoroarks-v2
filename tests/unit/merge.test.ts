@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { bytesSource } from "@/engines/byte-source";
 import { mergePdfs } from "@/engines/merge";
 import { inspectPdf } from "@/engines/mupdf/open";
-import type { JoinInput } from "@/engines/qpdf/join";
+import type { PdfSource } from "@/engines/source";
 import { describePdf, lockPdf, mupdf, newQpdf } from "../support/engines";
 import { plainPdf, richPdf } from "../support/make-pdf";
 
-const merge = (inputs: JoinInput[], onProgress = () => {}) => mergePdfs(mupdf, newQpdf, inputs, onProgress);
+const merge = (inputs: PdfSource[], onProgress = () => {}) => mergePdfs(mupdf, newQpdf, inputs, onProgress);
 const texts = (bytes: Uint8Array) => describePdf(bytes).pages.map((page) => page.text);
 
 describe("merge", () => {

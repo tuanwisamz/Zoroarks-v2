@@ -1,0 +1,30 @@
+.space {
+  display: grid;
+  place-items: center;
+}
+
+.space[data-align="top"] {
+  align-items: start;
+}
+
+/* Paper has square corners. */
+.picture {
+  display: block;
+}
+
+.waiting {
+  width: 60%;
+  height: 60%;
+  border: 1px solid var(--border);
+}
+
+.none {
+  padding: var(--space-2);
+  color: var(--text-secondary);
+  font: var(--small);
+  text-align: center;
+}
+
+.picture[hidden] {
+  display: none;
+}

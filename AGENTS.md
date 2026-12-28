@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working on Zoroarks, a web app that converts and organizes documents and images inside the browser. It has no backend.
 
-**Current state:** the shared parts and **Merge** are built. The other 18 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
+**Current state:** Phase 1 is built: Merge, split, remove, extract, reorder, rotate, crop and page numbers. The other 11 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
 
 The project was first planned as a Windows desktop app. That plan is dropped. Ignore Tauri, Rust, installers and Microsoft Office if you find them in the Git history.
 
@@ -64,16 +64,19 @@ When asking, recommend one option and say why.
 
 ## How to work
 
-1. Reuse the parts that Merge set up: file list, job queue, progress, messages and downloads. Do not build a second version of them.
-2. Before you report, run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run test:browser`, which tests the finished build.
+1. Reuse the shared parts: `ToolScreen`, the file list, job queue, page grid, progress, messages and downloads. Do not build a second version of them.
+2. Before you report, run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run test:browser`, which tests the finished build. If tests time out here and there, check whether the computer is busy, and use fewer workers: `-- --workers=2`.
 3. Work on one feature at a time, and keep changes small.
 4. Write error messages that tell the user what went wrong and what to do next.
 5. When a decision changes, update the document that records it in the same change.
 
 ## Known traps
 
-- **Only MuPDF and qpdf have been tested here, and only for Merge.** The rest of ARCHITECTURE.md is based on research. Prove an engine on real files before building a screen around it.
-- **MuPDF loses links, comments, form fields and bookmarks when it copies pages between files.** Check for this in split and extract.
+- **Only MuPDF and qpdf have been tested here, and only for the Phase 1 tools.** The rest of ARCHITECTURE.md is based on research. Prove an engine on real files before building a screen around it.
+- **MuPDF loses links, comments, form fields and bookmarks when it copies pages between files.** Use qpdf, as `engines/pick-pages.ts` does.
+- **MuPDF leaves the content of a deleted page inside the file.** Never use `deletePage` to remove pages. Save with `garbage=compact` when using `objstms`.
+- **qpdf fails after several hundred runs in one worker.** Work in batches, each with a new qpdf.
+- **Playwright's `expect()` is slow on a page with 1,500 previews.** While it waits, it blocks the page for seconds. Use the light `waitFor` in `heavy-pages.spec.ts`.
 - **Do not use `output: 'export'`.** It ignores custom headers, and LibreOffice needs two of them.
 - **Load engine files by URL.** Do not let the Next.js bundler process them.
 - **Engines run only in the browser.** Next.js also runs client components while building, so never load an engine at the top of a file.

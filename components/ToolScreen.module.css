@@ -1,0 +1,33 @@
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.box {
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+.message {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+
+.opened {
+  display: grid;
+  min-width: 0;
+}
+
+.hint,
+.facts {
+  color: var(--text-secondary);
+  font: var(--small);
+}
+
+.facts {
+  font-variant-numeric: tabular-nums;
+}

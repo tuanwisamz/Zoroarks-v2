@@ -28,8 +28,10 @@ import styles from "./FileRows.module.css";
 interface FileRowsProps {
   label: string;
   files: FileList;
+  /** False when the order of the files makes no difference. */
+  sortable?: boolean;
   /** While a job runs and afterwards, files keep their place but cannot be changed. */
-  fixed: boolean;
+  fixed?: boolean;
   /** Replaces the messages of a row once the list is fixed. */
   statusOf?: (item: FileItem) => ReactNode;
   announce: (message: string) => void;
@@ -50,7 +52,7 @@ function useReducedMotion() {
   );
 }
 
-export function FileRows({ label, files, fixed, statusOf, announce }: FileRowsProps) {
+export function FileRows({ label, files, sortable = true, fixed = false, statusOf, announce }: FileRowsProps) {
   const { items } = files;
   const list = useRef<HTMLOListElement>(null);
   const focusAfterRemove = useRef<string | null | undefined>(undefined);
@@ -130,28 +132,32 @@ export function FileRows({ label, files, fixed, statusOf, announce }: FileRowsPr
         },
       }}
     >
-      <SortableContext items={items} strategy={verticalListSortingStrategy} disabled={fixed}>
+      <SortableContext items={items} strategy={verticalListSortingStrategy} disabled={fixed || !sortable}>
         <ol className={styles.list} aria-label={label} ref={list}>
           {items.map((item, index) => (
-            <FileRow key={item.id} item={item} fixed={fixed}>
+            <FileRow key={item.id} item={item} fixed={fixed} sortable={sortable}>
               {!fixed && (
                 <div className={styles.buttons}>
-                  <IconButton
-                    icon="up"
-                    label={`Move up ${item.file.name}`}
-                    aria-disabled={index === 0}
-                    onClick={() => moveTo(item, index - 1)}
-                  />
-                  <IconButton
-                    icon="down"
-                    label={`Move down ${item.file.name}`}
-                    aria-disabled={index === items.length - 1}
-                    onClick={() => moveTo(item, index + 1)}
-                  />
+                  {sortable && (
+                    <>
+                      <IconButton
+                        icon="up"
+                        label={`Move up ${item.file.name}`}
+                        aria-disabled={index === 0}
+                        onClick={() => moveTo(item, index - 1)}
+                      />
+                      <IconButton
+                        icon="down"
+                        label={`Move down ${item.file.name}`}
+                        aria-disabled={index === items.length - 1}
+                        onClick={() => moveTo(item, index + 1)}
+                      />
+                    </>
+                  )}
                   <IconButton icon="remove" label={`Remove ${item.file.name}`} data-remove={item.id} onClick={() => remove(item, index)} />
                 </div>
               )}
-              {fixed ? statusOf?.(item) : <RowMessage item={item} files={files} onRemove={() => remove(item, index)} />}
+              {fixed ? statusOf?.(item) : <FileMessage item={item} files={files} onRemove={() => remove(item, index)} />}
             </FileRow>
           ))}
         </ol>
@@ -160,7 +166,7 @@ export function FileRows({ label, files, fixed, statusOf, announce }: FileRowsPr
   );
 }
 
-function FileRow({ item, fixed, children }: { item: FileItem; fixed: boolean; children: ReactNode }) {
+function FileRow({ item, fixed, sortable, children }: { item: FileItem; fixed: boolean; sortable: boolean; children: ReactNode }) {
   const reducedMotion = useReducedMotion();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: item.id,
@@ -173,9 +179,10 @@ function FileRow({ item, fixed, children }: { item: FileItem; fixed: boolean; ch
       className={styles.row}
       data-dragging={isDragging}
       data-fixed={fixed}
+      data-sortable={sortable}
       style={{ transform: CSS.Translate.toString(transform), transition }}
     >
-      {!fixed && (
+      {!fixed && sortable && (
         <button
           type="button"
           ref={setActivatorNodeRef}
@@ -199,7 +206,8 @@ function FileRow({ item, fixed, children }: { item: FileItem; fixed: boolean; ch
   );
 }
 
-function RowMessage({ item, files, onRemove }: { item: FileItem; files: FileList; onRemove: () => void }) {
+/** What the user must know or decide about one file, such as its password. */
+export function FileMessage({ item, files, onRemove }: { item: FileItem; files: FileList; onRemove: () => void }) {
   const { state, file } = item;
   let message: ReactNode = null;
   if (state.status === "locked") {

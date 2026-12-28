@@ -1,0 +1,70 @@
+/* A small page. Each choice sits where the number will be. */
+.places {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.places legend {
+  margin-bottom: var(--space-2);
+  padding: 0;
+  font: var(--body-bold);
+}
+
+.paper {
+  display: grid;
+  grid-template: auto 1fr auto / repeat(3, 1fr);
+  width: 144px;
+  height: 168px;
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+.place {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  justify-self: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+}
+
+.place[data-edge="bottom"] {
+  grid-row: 3;
+}
+
+.place:hover {
+  border-color: var(--border);
+}
+
+.place input {
+  position: absolute;
+  opacity: 0;
+}
+
+.place:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+
+.place:has(input:checked) {
+  background: var(--action);
+  color: var(--action-text);
+  font: var(--body-bold);
+}
+
+.chosen {
+  margin-top: var(--space-2);
+  font: var(--small);
+}

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3210;
+/** Two test runs side by side need different ports. */
+const PORT = Number(process.env.TEST_PORT ?? 3210);
 const DEV_PORT = 3211;
 const testDevMode = process.env.TEST_DEV === "1";
 const address = `http://127.0.0.1:${testDevMode ? DEV_PORT : PORT}`;

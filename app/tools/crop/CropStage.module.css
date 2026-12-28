@@ -1,0 +1,103 @@
+.stage {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.strip {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  /* Leaves room for the focus outline. */
+  padding: var(--space-1);
+  overflow-y: auto;
+}
+
+.thumb {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1) var(--space-1);
+  border-radius: var(--radius-control);
+  font: var(--small);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 100px 140px;
+}
+
+.thumb:hover {
+  background: var(--panel);
+}
+
+.thumb[aria-selected="true"] {
+  outline: 3px solid var(--action);
+  outline-offset: -3px;
+  background: var(--panel);
+}
+
+.thumb:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 0;
+}
+
+.large {
+  min-width: 0;
+  /* Half of a handle sticks out of the page. */
+  padding: 20px;
+}
+
+.paper {
+  position: relative;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.frame {
+  position: absolute;
+  border: 2px solid var(--action);
+  /* Everything outside the frame is shaded. */
+  box-shadow: 0 0 0 9999px var(--shade);
+  cursor: move;
+  touch-action: none;
+}
+
+.handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  margin: calc(var(--target-size) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  touch-action: none;
+}
+
+/* Two rings, so the handle shows on light and on dark pages. */
+.handle::after {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--action-text);
+  outline: 1px solid var(--action);
+  background: var(--action);
+  content: "";
+}
+
+/* The page behind can have any color. */
+.handle:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -4px;
+  background: var(--background);
+}

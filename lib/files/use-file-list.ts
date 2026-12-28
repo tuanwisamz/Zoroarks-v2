@@ -22,8 +22,14 @@ export interface FileItem {
   state: FileState;
 }
 
+/** A file that passed its check, so its pages are known. */
+export type ReadyFile = FileItem & { state: Extract<FileState, { status: "ready" }> };
+
+export const readyFiles = (items: FileItem[]) => items.filter((item): item is ReadyFile => item.state.status === "ready");
+
 type Change =
   | { type: "add"; items: FileItem[] }
+  | { type: "replace"; items: FileItem[] }
   | { type: "state"; id: string; state: FileState; password?: string }
   | { type: "move"; id: string; to: number }
   | { type: "remove"; id: string }
@@ -34,6 +40,8 @@ export function changeFiles(items: FileItem[], change: Change): FileItem[] {
   switch (change.type) {
     case "add":
       return [...items, ...change.items];
+    case "replace":
+      return change.items;
     case "state":
       return items.map((item) =>
         item.id === change.id ? { ...item, state: change.state, password: change.password ?? item.password } : item,
@@ -62,9 +70,13 @@ const newItem = (file: File): FileItem => ({
   state: { status: file.size > LARGE_FILE_BYTES ? "large" : "checking" },
 });
 
-/** The files of one tool: adding, checking, unlocking, ordering and removing. */
-export function useFileList() {
-  const [arrived] = useState(() => waitingFiles().map(newItem));
+/**
+ * The files of one tool: adding, checking, unlocking, ordering and removing.
+ * With "one", a new file takes the place of the last one.
+ */
+export function useFileList({ one = false }: { one?: boolean } = {}) {
+  const [arrived] = useState(() => (one ? waitingFiles().slice(0, 1) : waitingFiles()).map(newItem));
+  const [notAdded, setNotAdded] = useState(() => waitingFiles().length - arrived.length);
   const [items, change] = useReducer(changeFiles, arrived);
   const checks = useRef(new Map<string, () => void>());
 
@@ -106,11 +118,13 @@ export function useFileList() {
 
   const add = useCallback(
     (files: File[]) => {
-      const added = files.map(newItem);
-      change({ type: "add", items: added });
+      const added = (one ? files.slice(0, 1) : files).map(newItem);
+      setNotAdded(files.length - added.length);
+      if (one) stopChecks();
+      change({ type: one ? "replace" : "add", items: added });
       startChecks(added);
     },
-    [startChecks],
+    [one, startChecks, stopChecks],
   );
 
   const remove = useCallback((id: string) => {
@@ -121,6 +135,8 @@ export function useFileList() {
 
   return {
     items,
+    /** Files that were left behind, because this tool opens one PDF at a time. */
+    notAdded,
     add,
     /** Checks a file again: after "Continue", "Try again" or a password. */
     check: useCallback(
@@ -140,6 +156,7 @@ export function useFileList() {
     forgetPasswords: useCallback(() => change({ type: "forget-passwords" }), []),
     clear: useCallback(() => {
       stopChecks();
+      setNotAdded(0);
       change({ type: "clear" });
     }, [stopChecks]),
   };

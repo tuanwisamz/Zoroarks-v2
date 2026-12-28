@@ -22,16 +22,16 @@ export const tools = [
   { id: "pdf-to-markdown", name: "PDF to Markdown", description: "Keep headings, lists and tables", group: "Convert from PDF", ready: false },
   { id: "image-converter", name: "Image converter", description: "Turn HEIC, CR3 and other photos into JPG or PNG", group: "Images", ready: false },
   { id: "merge", name: "Merge", description: "Join several PDFs in your order", group: "Organize", ready: true },
-  { id: "split", name: "Split", description: "Cut a PDF by page range", group: "Organize", ready: false },
-  { id: "remove-pages", name: "Remove pages", description: "Delete the pages you choose", group: "Organize", ready: false },
-  { id: "extract-pages", name: "Extract pages", description: "Save chosen pages as a new PDF", group: "Organize", ready: false },
-  { id: "reorder-pages", name: "Reorder pages", description: "Drag pages into a new order", group: "Organize", ready: false },
-  { id: "rotate", name: "Rotate", description: "Turn some pages or the whole file", group: "Organize", ready: false },
-  { id: "crop", name: "Crop", description: "Trim the margins", group: "Organize", ready: false },
+  { id: "split", name: "Split", description: "Cut a PDF by page range", group: "Organize", ready: true },
+  { id: "remove-pages", name: "Remove pages", description: "Delete the pages you choose", group: "Organize", ready: true },
+  { id: "extract-pages", name: "Extract pages", description: "Save chosen pages as a new PDF", group: "Organize", ready: true },
+  { id: "reorder-pages", name: "Reorder pages", description: "Drag pages into a new order", group: "Organize", ready: true },
+  { id: "rotate", name: "Rotate", description: "Turn some pages or the whole file", group: "Organize", ready: true },
+  { id: "crop", name: "Crop", description: "Trim the margins", group: "Organize", ready: true },
   { id: "compress", name: "Compress", description: "Make a PDF smaller", group: "Optimize", ready: false },
   { id: "repair", name: "Repair", description: "Recover pages from a damaged PDF", group: "Optimize", ready: false },
   { id: "ocr", name: "OCR", description: "Make scanned pages searchable, in English", group: "Optimize", ready: false },
-  { id: "page-numbers", name: "Page numbers", description: "Choose the position, size and first number", group: "Edit", ready: false },
+  { id: "page-numbers", name: "Page numbers", description: "Choose the position, size and first number", group: "Edit", ready: true },
 ] as const satisfies readonly Tool[];
 
 export type ToolId = (typeof tools)[number]["id"];

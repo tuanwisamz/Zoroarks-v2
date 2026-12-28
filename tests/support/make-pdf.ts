@@ -131,3 +131,32 @@ export function richPdf({ label, value }: { label: string; value: string }) {
   );
   return pdf.finish(root);
 }
+
+/**
+ * Pages with reading tags for screen readers, as Word writes them. Each page
+ * has one paragraph whose replacement text is "<label> tag <number>".
+ */
+export function taggedPdf({ pages, label }: { pages: number; label: string }) {
+  const pdf = new PdfWriter();
+  const root = pdf.reserve();
+  const tree = pdf.reserve();
+  const tags = pdf.reserve();
+  const story = pdf.reserve();
+  const font = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const kids: number[] = [];
+  const paragraphs: number[] = [];
+  for (let index = 0; index < pages; index++) {
+    const content = pdf.stream(`/P <</MCID 0>> BDC BT /F1 24 Tf 72 720 Td (${label} page ${index + 1}) Tj ET EMC`);
+    const page = pdf.add(
+      `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /StructParents ${index} /Resources << /Font << /F1 ${font} 0 R >> >> /Contents ${content} 0 R >>`,
+    );
+    kids.push(page);
+    paragraphs.push(pdf.add(`<< /Type /StructElem /S /P /P ${story} 0 R /Pg ${page} 0 R /K 0 /ActualText (${label} tag ${index + 1}) >>`));
+  }
+  const refs = (ids: number[]) => ids.map((id) => `${id} 0 R`).join(" ");
+  pdf.set(tree, `<< /Type /Pages /Count ${pages} /Kids [${refs(kids)}] >>`);
+  pdf.set(story, `<< /Type /StructElem /S /Document /P ${tags} 0 R /K [${refs(paragraphs)}] >>`);
+  pdf.set(tags, `<< /Type /StructTreeRoot /K ${story} 0 R /ParentTree << /Nums [${paragraphs.map((id, index) => `${index} [${id} 0 R]`).join(" ")}] >> >>`);
+  pdf.set(root, `<< /Type /Catalog /Pages ${tree} 0 R /Lang (en) /MarkInfo << /Marked true >> /StructTreeRoot ${tags} 0 R >>`);
+  return pdf.finish(root);
+}

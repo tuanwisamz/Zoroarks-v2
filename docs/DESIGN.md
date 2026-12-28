@@ -96,12 +96,18 @@ Used by remove, extract, reorder, rotate and crop.
 
 **Layout:** A page grid on the left and the same 320 px options panel on the right.
 
+- **Open file:** in tools that open one PDF at a time, the slim bar shows the file's name, page count and size, with "Open another PDF".
 - **Toolbar:** stays at the top with "Select all", "Clear selection" and the number of pages selected.
 - **Previews:** about 160 px wide, with the page number below.
-- **Selected page:** a 3 px main action outline and a check mark in the corner.
-- **Reorder:** each page has a move handle. A thick line shows where the page will land.
-- **Remove:** pages chosen for removal are dimmed and labeled "Will be removed".
-- **Crop:** one large page with a crop frame, and the other pages in a strip on the left.
+- **Selected page:** a 3 px main action outline and a check mark in the corner. Hold Shift to choose several in a row.
+- **Reorder:** each page has a move handle. A thick line shows where the page will land. For long PDFs, the options panel also takes a page and its new position as numbers. "Original order" starts over.
+- **Remove:** pages chosen for removal are dimmed and labeled "Will be removed", with a cross in place of the check mark.
+- **Crop:** one large page with a crop frame, and the other pages in a strip on the left. The options panel shows how much each side loses, as a percentage, and "Reset frame".
+
+### Page numbers
+
+- **Position:** a small drawing of a page with six places to choose from. The chosen place shows the first number.
+- **Size:** small, medium or large (9, 12 or 16 pt). **First number:** a field. With several files, each one starts at this number.
 
 ### Progress and results
 
@@ -145,7 +151,7 @@ Every message has an icon and words. Messages about one file appear inside its r
 ## Movement
 
 - **Star:** when files are dragged over the drop area, its rays grow outward over 250 ms. They shrink back if the files leave.
-- **Reordering:** other files or pages slide aside over 150 ms.
+- **Reordering files:** the other files slide aside over 150 ms. Pages stay in place, and only the thick line moves, because sliding hundreds of pages is slow.
 - **Progress lines:** move only when real progress is made.
 - **Everything else:** changes instantly. Nothing animates on page load or while scrolling.
 - **Reduce motion on:** the rays appear at full length and items move without sliding.

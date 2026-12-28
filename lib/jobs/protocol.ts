@@ -1,5 +1,6 @@
 import type { ProblemCode } from "@/engines/errors";
 import type { MergeStage } from "@/engines/merge";
+import type { PageEdit } from "@/engines/mupdf/edit-pages";
 import type { PdfFacts } from "@/engines/mupdf/open";
 
 export interface JobInput {
@@ -7,10 +8,20 @@ export interface JobInput {
   password?: string;
 }
 
-/** What the page can ask the PDF worker to do. Each tool adds one entry. */
+export interface NewPdf {
+  file: Blob;
+  pages: number;
+}
+
+/** What the page can ask the PDF worker to do. */
 export interface PdfOperations {
   inspect: { request: { input: JobInput }; result: PdfFacts };
-  merge: { request: { inputs: JobInput[] }; result: { file: Blob; pages: number; bookmarksLost: boolean } };
+  merge: { request: { inputs: JobInput[] }; result: NewPdf & { bookmarksLost: boolean } };
+  /** Makes one new PDF from each group of page positions. Used by remove, extract, reorder and split. */
+  pick: { request: { input: JobInput; groups: number[][] }; result: { files: NewPdf[] } };
+  /** Turns, crops or numbers pages. */
+  edit: { request: { input: JobInput; edit: PageEdit }; result: NewPdf };
+  zip: { request: { files: { name: string; file: Blob }[] }; result: { file: Blob } };
 }
 
 export type PdfOperation = keyof PdfOperations;
@@ -19,7 +30,7 @@ export type PdfJob = {
   [Name in PdfOperation]: { operation: Name } & PdfOperations[Name]["request"];
 }[PdfOperation];
 
-export type JobStage = "waiting" | "loading" | "working" | MergeStage;
+export type JobStage = "waiting" | "loading" | "working" | "writing" | "packing" | MergeStage;
 
 export interface JobProgress {
   stage: JobStage;

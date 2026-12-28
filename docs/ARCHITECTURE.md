@@ -14,7 +14,7 @@ A web app that converts and organizes documents and images inside the browser. I
 | PDF to Word, PowerPoint, Excel, Markdown | Medium | Quality on complex layouts |
 | Word, PowerPoint, Excel to PDF | Medium | Size, start time and missing fonts |
 
-This is based on research from December 2026. **Only Merge has been built and tested so far.** See [Merge: test results](#merge-test-results).
+This is based on research from December 2026. **Only the Phase 1 tools have been built and tested so far.** See [Merge](#merge-test-results) and [Page tools](#page-tools-test-results) for the results.
 
 ## Goals
 
@@ -33,12 +33,14 @@ Browser tab (React): file picker, options, previews, progress, saving
 Job queue: checks files, runs one heavy job at a time
         |
 Web Workers: one per job, closed when the job ends
-        +-- MuPDF.js ......... previews, organize, compress, page numbers
-        +-- qpdf ............. merge, repair
+        +-- MuPDF.js ......... rotate, crop, page numbers, compress, checking results
+        +-- qpdf ............. merge, split, remove, extract, reorder, repair
         +-- Tesseract.js ..... OCR
         +-- libheif, LibRaw .. photos
         +-- Pyodide .......... PDF to Word, PowerPoint, Excel, Markdown
         +-- LibreOffice ...... Word, PowerPoint, Excel to PDF
+
+Preview worker: MuPDF.js draws the pages on screen. It closes when a job starts, so the job gets the memory
 ```
 
 ## App stack
@@ -49,7 +51,8 @@ Web Workers: one per job, closed when the job ends
 | Interface | React 19 | Chosen by the author |
 | Language | TypeScript | Next.js default, catches mistakes early |
 | Styling | Plain CSS: CSS Modules, plus `app/tokens.css` for every color, size and space in [DESIGN.md](DESIGN.md) | No extra package |
-| Drag to reorder | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`), MIT | Works with mouse and keyboard |
+| Drag to reorder files | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`), MIT | Works with mouse and keyboard |
+| Drag to reorder pages | Our own code in `components/ReorderGrid.tsx` | dnd-kit is too slow for hundreds of pages |
 | Fonts | `@fontsource/federo`, `@fontsource/glacial-indifference`, Open Font License | Shipped with the app, never loaded from the internet |
 | Heavy work | Web Workers + WebAssembly | Keeps the page responsive |
 | Browsers | Current Chrome, Edge and Firefox on computers | Safari is untested |
@@ -63,7 +66,8 @@ Sizes are before compression.
 
 | Job | Engine | npm package | Size | License |
 |---|---|---|---|---|
-| Previews, split, remove, extract, reorder, rotate, crop, page numbers, compress | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
+| Previews, rotate, crop, page numbers, compress | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
+| Split, remove, extract, reorder | qpdf picks the pages, then MuPDF.js cleans up and checks the result | both | | |
 | Merge | qpdf joins, then MuPDF.js restores bookmarks and checks the result | both | | |
 | Repair | qpdf, then MuPDF.js if that fails | `@neslinesli93/qpdf-wasm` | 1.3 MB | Apache-2.0, wrapper ISC |
 | OCR (English) | Tesseract.js, on pages drawn by MuPDF.js | `tesseract.js` | 6 to 14 MB | Apache-2.0 |
@@ -86,7 +90,7 @@ Pyodide runs Python inside the browser. Users do not install Python or LibreOffi
 3. The job enters the queue.
 4. A new Web Worker loads the engine, does the work and reports progress.
 5. The app checks that the result opens.
-6. The user downloads the result. Several results are packed into one ZIP. The browser picks the folder and renames duplicates.
+6. The user downloads the result. Several results are packed into one ZIP, inside a worker. The browser picks the folder and renames duplicates.
 7. The worker is closed, so its memory is given back.
 
 Cancelling a job closes its worker straight away.
@@ -120,8 +124,8 @@ Cancelling a job closes its worker straight away.
 ```text
 app/              pages, one per tool
 components/       shared interface parts
-lib/              job queue, file checks, saving
-workers/          Web Workers, one per engine family (pdf.worker.ts for MuPDF and qpdf)
+lib/              job queue, file checks, page previews, saving
+workers/          Web Workers: pdf.worker.ts runs one job, preview.worker.ts draws pages
 engines/          one small module per engine, plus the work that combines them
 scripts/          engine copying, and starting Next.js on this computer only
 licenses/         license texts that an engine's package leaves out
@@ -179,13 +183,40 @@ On a computer with 16 GB of memory:
 
 A merge needs about 3 to 4 times the size of the new file in memory. The app therefore asks before opening a file above 500 MB, and warns when the files of one job add up to more than 1 GB. Both numbers are in `lib/files/limits.ts`.
 
+## Page tools: test results
+
+This covers split, remove, extract, reorder, rotate, crop and page numbers. Tested in December 2026 with generated PDFs, in Chromium, Edge and Firefox. Real documents have not been tried yet.
+
+- **qpdf removes pages, not MuPDF.** After MuPDF deletes a page, its text and form values are still inside the file, where others can find them. MuPDF also loses all form fields when it reorders pages. qpdf really leaves the pages out and keeps the forms.
+- **MuPDF then cleans up.** It takes out bookmarks, links, named places and reading tags that point to missing pages, because they can still hold text from those pages.
+- **Saving:** with `objstms`, MuPDF also needs `garbage=compact`. Plain `garbage` writes unused parts back into the file, including removed text.
+- **Long splits:** qpdf does not give back all its memory and fails after several hundred runs. So a split works in batches of 50 files, each with a fresh qpdf.
+- **Turned and cropped pages:** crop frames and page numbers follow the page as it looks on screen, not as it is stored.
+- **Page numbers** cover plain digits in one built-in font.
+- **Not tested: signed PDFs.** As with Merge, a signature cannot stay valid after a change.
+
+### Measured limits
+
+On a computer with 16 GB of memory, for a scan with 5 MB per page:
+
+| Job | Chromium | Firefox |
+|---|---|---|
+| Remove 1 page, 500 MB | 9 seconds | 8 seconds |
+| Rotate or crop, 500 MB | 4 seconds (rotate) | 3 seconds (crop) |
+| Split into 10 files, 500 MB | 20 seconds, ZIP 6 seconds | 22 seconds, ZIP 3 seconds |
+| Remove 1 page, 900 MB | 33 seconds | Not tested |
+| Rotate, 900 MB | 16 seconds | Not tested |
+| Split into 18 files, 900 MB | 60 seconds, ZIP 9 seconds | Not tested |
+
+Files above 900 MB were not tried. A PDF with 1,500 pages opens in under a second, and only the pages near the screen are drawn.
+
 ## Test these first
 
 Each is a small experiment, best done before building the screens that depend on it.
 
 1. PDF to Word on real, complex files
 2. LibreOffice starting in Chrome, Edge and Firefox, with time and memory measured
-3. A 500-page PDF through compress. Merge is done
+3. A 500-page PDF through compress. The Phase 1 tools are done
 4. Real CR3 and iPhone HEIC photos
 5. An OCR result that is searchable and looks unchanged
 

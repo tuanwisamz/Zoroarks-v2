@@ -14,6 +14,11 @@
   background: var(--panel);
 }
 
+.row[data-sortable="false"] {
+  grid-template-columns: minmax(0, 1fr) 84px 76px auto;
+  padding-left: var(--space-4);
+}
+
 .row[data-fixed="true"] {
   grid-template-columns: minmax(0, 1fr) 84px 76px;
   padding: var(--space-3) var(--space-4);
@@ -58,6 +63,7 @@
   padding: var(--space-1) 0 var(--space-2);
 }
 
+.row[data-sortable="false"] .message,
 .row[data-fixed="true"] .message {
   grid-column: 1 / -1;
 }
