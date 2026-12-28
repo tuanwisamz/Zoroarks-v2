@@ -14,7 +14,7 @@ A web app that converts and organizes documents and images inside the browser. I
 | PDF to Word, PowerPoint, Excel, Markdown | Medium | Quality on complex layouts |
 | Word, PowerPoint, Excel to PDF | Medium | Size, start time and missing fonts |
 
-This is based on research from December 2026. **Nothing has been tested in this project yet.**
+This is based on research from December 2026. **Only Merge has been built and tested so far.** See [Merge: test results](#merge-test-results).
 
 ## Goals
 
@@ -34,7 +34,7 @@ Job queue: checks files, runs one heavy job at a time
         |
 Web Workers: one per job, closed when the job ends
         +-- MuPDF.js ......... previews, organize, compress, page numbers
-        +-- qpdf ............. repair
+        +-- qpdf ............. merge, repair
         +-- Tesseract.js ..... OCR
         +-- libheif, LibRaw .. photos
         +-- Pyodide .......... PDF to Word, PowerPoint, Excel, Markdown
@@ -48,9 +48,14 @@ Web Workers: one per job, closed when the job ends
 | Framework | Next.js 16 with the App Router | Chosen by the author |
 | Interface | React 19 | Chosen by the author |
 | Language | TypeScript | Next.js default, catches mistakes early |
-| Styling | To be decided with [DESIGN.md](DESIGN.md) | |
+| Styling | Plain CSS: CSS Modules, plus `app/tokens.css` for every color, size and space in [DESIGN.md](DESIGN.md) | No extra package |
+| Drag to reorder | dnd-kit (`@dnd-kit/core`, `@dnd-kit/sortable`, `@dnd-kit/utilities`), MIT | Works with mouse and keyboard |
+| Fonts | `@fontsource/federo`, `@fontsource/glacial-indifference`, Open Font License | Shipped with the app, never loaded from the internet |
 | Heavy work | Web Workers + WebAssembly | Keeps the page responsive |
 | Browsers | Current Chrome, Edge and Firefox on computers | Safari is untested |
+| Checks | ESLint, Vitest, Playwright, axe | Code rules, engine tests, browser tests, accessibility |
+
+Keep TypeScript on 6.0.x until `eslint-config-next` supports a newer version.
 
 ## Engines
 
@@ -58,7 +63,8 @@ Sizes are before compression.
 
 | Job | Engine | npm package | Size | License |
 |---|---|---|---|---|
-| Previews, merge, split, remove, extract, reorder, rotate, crop, page numbers, compress | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
+| Previews, split, remove, extract, reorder, rotate, crop, page numbers, compress | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
+| Merge | qpdf joins, then MuPDF.js restores bookmarks and checks the result | both | | |
 | Repair | qpdf, then MuPDF.js if that fails | `@neslinesli93/qpdf-wasm` | 1.3 MB | Apache-2.0, wrapper ISC |
 | OCR (English) | Tesseract.js, on pages drawn by MuPDF.js | `tesseract.js` | 6 to 14 MB | Apache-2.0 |
 | Read HEIC | libheif | `libheif-js` | 1.5 MB | LGPL-3.0 |
@@ -100,6 +106,7 @@ Cancelling a job closes its worker straight away.
 - Work page by page where the engine allows it.
 - Hand files to workers without copying them where possible.
 - Draw previews only for pages on screen, and release them afterwards.
+- Never keep a finished file in React state or in a job that has ended. React holds on to old state, and with it the whole file. Keep it in one ref and empty that ref.
 - Warn before starting a very large file. Set the limits by testing.
 
 ## Rules for HEIC
@@ -114,8 +121,10 @@ Cancelling a job closes its worker straight away.
 app/              pages, one per tool
 components/       shared interface parts
 lib/              job queue, file checks, saving
-workers/          Web Workers, one per tool
-engines/          one small module per engine
+workers/          Web Workers, one per engine family (pdf.worker.ts for MuPDF and qpdf)
+engines/          one small module per engine, plus the work that combines them
+scripts/          engine copying, and starting Next.js on this computer only
+licenses/         license texts that an engine's package leaves out
 public/engines/   engine files copied during setup, not in Git
 tests/            quality checks
 docs/             ARCHITECTURE.md, DESIGN.md, FEATURES.md
@@ -141,10 +150,34 @@ This is a plain summary, not legal advice.
 | Large files can run out of memory | Warn early, one job at a time, show a clear message |
 | The LibreOffice, PyMuPDF and qpdf packages are run by small teams | Lock the versions, and keep each engine replaceable |
 | The browser build of PyMuPDF is older than the normal one, and its makers call browser support experimental | Test table finding and Markdown before building their screens |
+| Firefox says the engines use an older WebAssembly feature for handling errors, which it may drop one day | Update the engines when their makers release new builds |
 | pdf2docx is no longer maintained by its owner | Lock the version and fix bugs in our own copy |
 | Complex PDF layouts will not convert perfectly | Test on real files and tell users when a page is difficult |
 | Saving through the browser drops hidden photo data and color profiles | Copy the data across, and convert colors properly |
 | Engines open untrusted files | They run inside the browser's sandbox. Update engines that have security fixes |
+
+## Merge: test results
+
+Tested in December 2026 with generated PDFs, in Chromium, Edge and Firefox. Real documents have not been tried yet.
+
+- **qpdf joins the files, not MuPDF.** When MuPDF copies pages to another file, links, comments, form fields and bookmarks are lost. qpdf keeps all of them except bookmarks and some links inside the document, which MuPDF then restores.
+- **Form fields with the same name** in two files are renamed, so they stay separate. A second `name` becomes `name+1`.
+- **Damaged files:** this build of qpdf cannot open a PDF with a broken index, but MuPDF can. MuPDF writes a clean copy first, and qpdf joins that. Expect the same in the Repair tool.
+- **Not tested: signed PDFs.** A digital signature covers one exact file, so it cannot stay valid after any merge.
+
+### Measured limits
+
+On a computer with 16 GB of memory:
+
+| Merge | Chromium | Firefox |
+|---|---|---|
+| 12 files, 7,200 pages, small | 1.4 seconds | 2.0 seconds |
+| 2 scans of 500 MB | 19 seconds | 19 seconds |
+| 2 scans of 500 MB, with bookmarks | 19 seconds | 23 seconds |
+| 2 scans of 900 MB | 42 seconds | Not tested |
+| 2 scans of 900 MB, with bookmarks | 37 seconds, but the bookmarks are lost and the user is told | Not tested |
+
+A merge needs about 3 to 4 times the size of the new file in memory. The app therefore asks before opening a file above 500 MB, and warns when the files of one job add up to more than 1 GB. Both numbers are in `lib/files/limits.ts`.
 
 ## Test these first
 
@@ -152,7 +185,7 @@ Each is a small experiment, best done before building the screens that depend on
 
 1. PDF to Word on real, complex files
 2. LibreOffice starting in Chrome, Edge and Firefox, with time and memory measured
-3. A 500-page PDF through merge and compress
+3. A 500-page PDF through compress. Merge is done
 4. Real CR3 and iPhone HEIC photos
 5. An OCR result that is searchable and looks unchanged
 

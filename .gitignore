@@ -1,0 +1,16 @@
+# Installed packages and build output
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts
+
+# Engine files, copied from their packages by scripts/copy-engines.mjs
+public/engines/
+
+# Test output and generated test PDFs
+tests/.generated/
+test-results/
+playwright-report/
+
+# Local settings
+.env*

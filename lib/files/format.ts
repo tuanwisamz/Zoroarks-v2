@@ -1,0 +1,25 @@
+const units = ["bytes", "KB", "MB", "GB"] as const;
+
+/** Sizes as Windows shows them, where 1 KB is 1,024 bytes. */
+export function formatSize(bytes: number): string {
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  const digits = unit === 0 || value >= 100 ? 0 : 1;
+  return `${value.toLocaleString("en", { maximumFractionDigits: digits })} ${units[unit]}`;
+}
+
+export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
+
+const LONG_NAME = 16;
+const KEPT_END = 12;
+
+/** Splits a long name, so the middle can be hidden while its ending stays visible. */
+export function splitName(name: string): { start: string; end: string } {
+  const letters = Array.from(name);
+  if (letters.length <= LONG_NAME) return { start: name, end: "" };
+  return { start: letters.slice(0, -KEPT_END).join(""), end: letters.slice(-KEPT_END).join("") };
+}

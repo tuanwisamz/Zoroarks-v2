@@ -1,0 +1,87 @@
+.intro {
+  margin-bottom: var(--space-6);
+  text-align: center;
+}
+
+.intro p {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+}
+
+.group {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: var(--space-5);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.group h2 {
+  padding-top: var(--space-2);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2) var(--space-4);
+}
+
+.tool,
+.toolNotReady {
+  position: relative;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-control);
+}
+
+.tool:hover {
+  background: var(--panel);
+}
+
+/* The whole tool can be clicked, not only its name. */
+.tool .name::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-control);
+  content: "";
+}
+
+.tool .name:focus-visible {
+  outline: none;
+}
+
+.tool .name:focus-visible::after {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.name {
+  font: var(--body-bold);
+}
+
+.toolNotReady .name,
+.description,
+.status {
+  color: var(--text-secondary);
+}
+
+.toolNotReady .name {
+  font: var(--body);
+}
+
+.description,
+.status {
+  font: var(--small);
+}
+
+@media (width < 960px) {
+  .group {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

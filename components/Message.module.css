@@ -1,0 +1,35 @@
+.message {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.message > svg {
+  margin-top: 1px;
+}
+
+.words {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  color: var(--text);
+  font: var(--small);
+}
+
+.title {
+  font-weight: 700;
+}
+
+.error > svg,
+.error .title {
+  color: var(--error);
+}
+
+.warning > svg,
+.warning .title {
+  color: var(--warning);
+}
+
+.success > svg,
+.success .title {
+  color: var(--success);
+}

@@ -1,0 +1,16 @@
+.name {
+  display: flex;
+  min-width: 0;
+  font: var(--body-bold);
+}
+
+.start {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.end {
+  flex: none;
+  white-space: pre;
+}

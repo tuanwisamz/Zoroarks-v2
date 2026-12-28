@@ -1,0 +1,62 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--target-size);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: none;
+  font: var(--button);
+}
+
+/* Only for adding the first files. */
+.large {
+  min-height: var(--space-8);
+  padding-inline: var(--space-7);
+  font: var(--button-large);
+}
+
+.main {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--action-text);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.main:hover:not(:disabled) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.button:disabled {
+  border-color: var(--border);
+  background: none;
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.icon {
+  display: inline-grid;
+  place-items: center;
+  width: var(--target-size);
+  height: var(--target-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text);
+}
+
+.icon:hover:not([aria-disabled="true"]) {
+  background: var(--background);
+}
+
+.icon[aria-disabled="true"] {
+  color: var(--border);
+  cursor: not-allowed;
+}

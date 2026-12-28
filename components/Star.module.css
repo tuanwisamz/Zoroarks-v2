@@ -1,0 +1,15 @@
+.star {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.25;
+}
+
+.ray {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0.68;
+  transition: stroke-dashoffset var(--star-time) ease-out;
+}
+
+.star[data-reaching="true"] .ray {
+  stroke-dashoffset: 0;
+}

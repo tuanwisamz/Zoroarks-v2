@@ -1,0 +1,70 @@
+/* Every value here comes from docs/DESIGN.md. Change it there first. */
+:root {
+  /* Spacing steps */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --target-size: 40px;
+  --page-width: 1200px;
+  --options-width: 320px;
+  --drop-width: 800px;
+
+  /* Text. system-ui covers letters the two fonts lack. */
+  --font-title: "Federo", system-ui, sans-serif;
+  --font-body: "Glacial Indifference", system-ui, sans-serif;
+  --title: 400 40px/48px var(--font-title);
+  --section: 700 22px/28px var(--font-body);
+  --body: 400 17px/26px var(--font-body);
+  --body-bold: 700 17px/26px var(--font-body);
+  --button: 700 17px/24px var(--font-body);
+  --button-large: 700 22px/28px var(--font-body);
+  --small: 400 15px/22px var(--font-body);
+
+  --star-time: 250ms;
+  --slide-time: 150ms;
+}
+
+/* Light mode is the default. Its surfaces are deep green, so scrollbars and other browser parts stay dark. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: dark;
+  --background: #2f4632;
+  --panel: #263a29;
+  --text: #f3ebdc;
+  --text-secondary: #c9d3c4;
+  --page-title: #d6ba8e;
+  --action: #d6ba8e;
+  --action-text: #1d3022;
+  --line: #d6ba8e;
+  --border: #8fa78f;
+  --success: #9fe0b0;
+  --warning: #ffb066;
+  --error: #ffb3a8;
+  --drag-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #000000;
+  --panel: #1a1a1a;
+  --text: #ffffff;
+  --text-secondary: #bdbdbd;
+  --page-title: #ffffff;
+  --action: #ffffff;
+  --action-text: #000000;
+  --line: #ffffff;
+  --border: #8c8c8c;
+  --success: #7fe09a;
+  --warning: #ffb054;
+  --error: #ff8f85;
+  /* A shadow cannot be seen on black, so a thin outline lifts the row. */
+  --drag-shadow: 0 0 0 1px #8c8c8c, 0 6px 18px rgb(0 0 0 / 0.8);
+}

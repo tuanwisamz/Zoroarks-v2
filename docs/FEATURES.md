@@ -68,8 +68,8 @@ Photo quality rules:
 
 **Adding files**
 
-- Drag and drop, and a button to pick files
-- Several files at once, shown in a clear list where files can be removed
+- Drag and drop, and a button to pick files. The home page takes files too, and the tool that opens next receives them
+- Several files at once, shown in a clear list where files can be removed. Remove, extract, reorder and crop open one PDF at a time, because they work on its pages. Rotate takes several only when it turns whole files
 - A password prompt for locked PDFs, with a warning that the output is not password-protected
 - A warning before starting a file that is likely too large for the browser
 

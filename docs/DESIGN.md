@@ -6,34 +6,37 @@ Items listed under "Must include" come from [FEATURES.md](FEATURES.md), so every
 
 ## Look and feel
 
-- **Style in a few words:** Deep green and gold, thin art deco lines, calm and easy to use
+- **Style in a few words:** Deep green and gold, or black and white in dark mode. Thin art deco lines, calm and easy to use
 - **Apps or sites to take inspiration from:** The "Green Elegant Star Line" presentation for color, line drawings and the star. Squoosh for behavior: one task on screen, done in the browser
 - **Things to avoid:**
   - Christmas or church images and words
   - The presentation's script font, all-capitals labels and paper texture
   - Grids of identical rounded cards, gradients and soft grey shadows
   - Any likeness of the Pokémon Zoroark
-- **Logo:** A letter Z drawn in double lines, like the title letters in the presentation. Draw it as an original SVG, not from a font file. Gold on dark, green on light. Below 24 px, use a solid Z. In the header, the name "Zoroarks" sits beside it in Federo
+- **Logo:** A letter Z drawn in double lines, like the title letters in the presentation. Draw it as an original SVG, not from a font file. Gold in light mode, white in dark mode. Below 24 px, use a solid Z, gold on green in both modes. In the header, the name "Zoroarks" sits beside it in Federo
 
 **The one bold element:** the eight-point star with rays, used only in the drop area. Everything around it stays plain.
 
 ## Colors
 
-| Use | Light | Dark |
+| Use | Light mode | Dark mode |
 |---|---|---|
-| Background | `#E6EDE5` | `#2F4632` |
-| Panel | `#F8FAF7` | `#263A29` |
-| Text | `#1D3022` | `#F3EBDC` |
-| Secondary text | `#465A49` | `#C9D3C4` |
-| Page titles | `#2F4632` | `#D6BA8E` |
-| Main action | `#2F4632` with `#F3EBDC` text | `#D6BA8E` with `#1D3022` text |
-| Line drawings | `#765619` | `#D6BA8E` |
-| Field and button borders | `#6B806D` | `#8FA78F` |
-| Success | `#17663A` | `#9FE0B0` |
-| Warning | `#8A4600` | `#FFB066` |
-| Error | `#A3261F` | `#FFB3A8` |
+| Background | `#2F4632` | `#000000` |
+| Panel | `#263A29` | `#1A1A1A` |
+| Text | `#F3EBDC` | `#FFFFFF` |
+| Secondary text | `#C9D3C4` | `#BDBDBD` |
+| Page titles | `#D6BA8E` | `#FFFFFF` |
+| Main action | `#D6BA8E` with `#1D3022` text | `#FFFFFF` with `#000000` text |
+| Line drawings | `#D6BA8E` | `#FFFFFF` |
+| Field and button borders | `#8FA78F` | `#8C8C8C` |
+| Success | `#9FE0B0` | `#7FE09A` |
+| Warning | `#FFB066` | `#FFB054` |
+| Error | `#FFB3A8` | `#FF8F85` |
 
-**Dark mode:** Dark green is the default. A labeled switch in the header changes to light, and the choice is remembered on that computer. PDF page previews always keep their real colors.
+- **Light mode** is deep green and gold, and opens the first time.
+- **Dark mode** is black, white and grey. Only success, warning and error messages have a color.
+- **Switching:** a switch in the header, labeled "Dark mode". The choice is remembered on that computer.
+- PDF page previews always keep their real colors.
 
 ## Text
 
@@ -43,6 +46,7 @@ Items listed under "Must include" come from [FEATURES.md](FEATURES.md), so every
 | Section title | Glacial Indifference | 22 px, line height 28 px | 700 |
 | Body | Glacial Indifference | 17 px, line height 26 px | 400 |
 | Button | Glacial Indifference | 17 px, line height 24 px | 700 |
+| Large button, only for adding the first files | Glacial Indifference | 22 px, line height 28 px | 700 |
 | Small text | Glacial Indifference | 15 px, line height 22 px | 400 |
 
 - Use sentence case everywhere. Keep paragraphs under 75 characters per line.
@@ -56,19 +60,20 @@ Fonts must be free to share, because they ship with the app. Include the Open Fo
 
 - **Spacing steps:** 4, 8, 12, 16, 24, 32, 48 and 72 px
 - **Corner roundness:** 4 px for buttons and fields, 8 px for panels, 0 for page previews because paper has square corners
-- **Borders and shadows:** 1 px borders on fields and secondary buttons. Panels stand out by color. Only a page or file being dragged has a shadow
+- **Borders and shadows:** 1 px borders on fields and secondary buttons. Panels stand out by color. Only a page or file being dragged has a shadow. In dark mode it also has a thin border-colored outline, because a shadow cannot be seen on black
 - **Smallest window width to support:** 960 px. Below that, the options panel moves under the files, so zooming in never hides anything
 
 ## Screens
 
 ### Home
 
-**Must include:** all 19 tools in their groups, and a short note that files stay on the computer.
+**Must include:** a place to drop or choose files, all 19 tools in their groups, and a short note that files stay on the computer.
 
-**Layout:** Left-aligned, up to 1200 px wide.
+**Layout:** Up to 1200 px wide. The title and drop area are centered, the list of tools is left-aligned.
 
 - **Header:** logo and name on the left, theme switch on the right.
 - **Top:** the title "Choose a PDF tool", then "Your files stay on this computer."
+- **Drop area:** the same as on a tool page. After files are added, it shrinks to a slim bar above a panel that says "Now choose a tool below", with the first three file names and "Remove all". The tool that opens next takes the files.
 - **Tools:** one wide row per group. The group name is on the left. Its tools are on the right in up to three columns, each with a line icon, a name and a short description.
 - **Dividers:** a thin line between groups. All 19 tools are visible without opening a menu.
 
@@ -76,9 +81,9 @@ Fonts must be free to share, because they ship with the app. Include the Open Fo
 
 **Must include:** drop area with a button to pick files, file list with remove and reorder, the tool's options, and a start button.
 
-**Layout:** Files on the left, a 320 px options panel on the right.
+**Layout:** One centered drop area at first. Once there are files: files on the left, a 320 px options panel on the right.
 
-- **Empty:** the drop area fills the left side. The star sits above "Drop PDF files here" and a "Choose files" button. Change "PDF" to match what the tool accepts.
+- **Empty:** the title and one sentence are centered above a frame up to 800 px wide. In the frame: the star, a large "Choose PDF files" button, 72 px high, and "or drop them here". No options yet. Change "PDF" to match what the tool accepts. No buttons for Google Drive or Dropbox, because files never leave the computer.
 - **With files:** the drop area shrinks to a slim bar above the list, with an "Add files" button.
 - **File row:** drag handle, name, page count, size, "Move up", "Move down" and "Remove". Long names are shortened in the middle so the file ending stays visible.
 - **Options panel:** the start button stays visible at the bottom. It names the action, such as "Merge PDFs", never "Submit".

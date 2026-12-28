@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working on Zoroarks, a web app that converts and organizes documents and images inside the browser. It has no backend.
 
-**Current state:** planning. The repository holds only documentation. Check that a file, folder or package exists before relying on it, and update this line once code is added.
+**Current state:** the shared parts and **Merge** are built. The other 18 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
 
 The project was first planned as a Windows desktop app. That plan is dropped. Ignore Tauri, Rust, installers and Microsoft Office if you find them in the Git history.
 
@@ -64,15 +64,16 @@ When asking, recommend one option and say why.
 
 ## How to work
 
-1. Start with **Merge**. It sets up the file picker, job queue, progress and saving.
-2. Reuse those shared parts in every later tool. Do not build a second version of them.
+1. Reuse the parts that Merge set up: file list, job queue, progress, messages and downloads. Do not build a second version of them.
+2. Before you report, run `npm run typecheck`, `npm run lint`, `npm test`, `npm run build`, then `npm run test:browser`, which tests the finished build.
 3. Work on one feature at a time, and keep changes small.
 4. Write error messages that tell the user what went wrong and what to do next.
 5. When a decision changes, update the document that records it in the same change.
 
 ## Known traps
 
-- **No engine has been tested in this project yet.** ARCHITECTURE.md is based on research. Prove an engine on real files before building a screen around it.
+- **Only MuPDF and qpdf have been tested here, and only for Merge.** The rest of ARCHITECTURE.md is based on research. Prove an engine on real files before building a screen around it.
+- **MuPDF loses links, comments, form fields and bookmarks when it copies pages between files.** Check for this in split and extract.
 - **Do not use `output: 'export'`.** It ignores custom headers, and LibreOffice needs two of them.
 - **Load engine files by URL.** Do not let the Next.js bundler process them.
 - **Engines run only in the browser.** Next.js also runs client components while building, so never load an engine at the top of a file.
@@ -89,3 +90,21 @@ A feature is done when it passes every item in the checklist in [FEATURES.md](do
 - Local host only, no hosting. Do not deploy the app or add hosting settings
 - Computers only, no phones or tablets
 - React and Next.js, frontend only, no backend
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

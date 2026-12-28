@@ -2,7 +2,7 @@
 
 A web app for converting and organizing PDFs, Office documents and photos. It runs on your own computer, inside your browser. Your files are never uploaded.
 
-> **Status: planning.** The design is written, but the app is not built yet.
+> **Status: early.** Merge works. The other 18 tools are not built yet.
 
 ## Why Zoroarks
 
@@ -22,6 +22,28 @@ A web app for converting and organizing PDFs, Office documents and photos. It ru
 | Optimize PDFs | Compress, repair, OCR (makes scanned pages searchable) |
 | Edit PDFs | Add page numbers |
 
+## Start the app
+
+You need [Node.js](https://nodejs.org) 22.12 or newer, and Chrome, Edge or Firefox.
+
+1. Download this repository and open a terminal in its folder.
+2. Set it up. This step needs the internet:
+
+   ```text
+   npm install
+   npm run build
+   ```
+
+3. Start it:
+
+   ```text
+   npm start
+   ```
+
+4. Open http://127.0.0.1:3000 in your browser.
+
+Press Ctrl+C in the terminal to stop it. Next time, only steps 3 and 4 are needed.
+
 ## Good to know
 
 - **Computers only.** Phones and tablets are not supported.
@@ -37,6 +59,15 @@ A web app for converting and organizing PDFs, Office documents and photos. It ru
 ## For developers
 
 Zoroarks is built with React and Next.js and has no backend. The conversion engines are WebAssembly programs that run in the browser.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app and updates it as you change the code |
+| `npm run typecheck` and `npm run lint` | Check the code |
+| `npm test` | Tests the engines, job queue and file handling |
+| `npm run test:browser` | Tests the finished build in Chromium, Edge and Firefox. Run `npm run build` first |
+
+The browser tests need Microsoft Edge, and Playwright's own browsers: `npx playwright install chromium firefox`.
 
 - [FEATURES.md](docs/FEATURES.md): the full feature list and build order
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): engines, design rules, known risks and research

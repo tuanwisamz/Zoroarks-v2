@@ -1,0 +1,42 @@
+.header,
+.main {
+  max-width: calc(var(--page-width) + 2 * var(--space-6));
+  margin-inline: auto;
+  padding-inline: var(--space-6);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-4);
+}
+
+.brand {
+  /* The logo has empty space around it. */
+  margin-left: calc(-1 * var(--space-1));
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--page-title);
+  font: 400 26px/40px var(--font-title);
+  text-decoration: none;
+}
+
+.main {
+  padding-block: var(--space-5) var(--space-8);
+}
+
+.skip {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--panel);
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
