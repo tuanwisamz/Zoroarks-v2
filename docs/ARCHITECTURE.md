@@ -1,150 +1,170 @@
-# Zoroarks Desktop: Architecture
+# Zoroarks: Architecture
 
-An offline Windows app for converting and organizing documents and images. There is no backend. Files never leave the user's PC.
+A web app that converts and organizes documents and images inside the browser. It runs on the user's own computer at a `localhost` address. There is no backend, and files are never uploaded.
+
+## Can this work without a backend?
+
+**Yes.** Engines that normally run on a server now exist as WebAssembly, which lets a browser run them at close to normal speed. BentoPDF, an existing open source app, already does Word to PDF and PDF to Word this way.
+
+| Features | Confidence | Main concern |
+|---|---|---|
+| Organize, page numbers, repair, compress | High | Very large files |
+| Images | High for PNG, JPG and HEIC. Medium for CR3 | Keeping hidden photo data and colors |
+| OCR | High | Slow on long documents |
+| PDF to Word, PowerPoint, Excel, Markdown | Medium | Quality on complex layouts |
+| Word, PowerPoint, Excel to PDF | Medium | Size, start time and missing fonts |
+
+This is based on research from December 2026. **Nothing has been tested in this project yet.**
 
 ## Goals
 
-1. **Clean output.** Conversion quality comes first, including complex and large files.
-2. **Low memory, reasonable speed.**
-3. **Fully offline.** Installing and using the app needs no internet.
-4. **Free and open source.** No paid version and no paid engines.
+1. **Clean output.** Conversion quality comes first.
+2. **Private.** Files stay in the browser.
+3. **Works offline** once it is set up.
+4. **Free and open source.** No paid engines.
 
 ## How it fits together
 
 ```text
-User interface (React)
+Next.js on localhost: only serves the app's own files
         |
-Rust core (Tauri): checks files, runs the job queue, reports progress
+Browser tab (React): file picker, options, previews, progress, saving
         |
-        +-- qpdf ............. page-level PDF work
-        +-- PDFium ........... page previews
-        +-- Python worker .... conversions, images, OCR
-        |       +-- PyMuPDF, pdf2docx, python-pptx, openpyxl
-        |       +-- rawpy, pi-heif, Pillow
-        |       +-- OCRmyPDF + Tesseract
-        +-- LibreOffice, or the user's own Microsoft Office if they choose it
+Job queue: checks files, runs one heavy job at a time
+        |
+Web Workers: one per job, closed when the job ends
+        +-- MuPDF.js ......... previews, organize, compress, page numbers
+        +-- qpdf ............. repair
+        +-- Tesseract.js ..... OCR
+        +-- libheif, LibRaw .. photos
+        +-- Pyodide .......... PDF to Word, PowerPoint, Excel, Markdown
+        +-- LibreOffice ...... Word, PowerPoint, Excel to PDF
 ```
-
-The Python worker is packaged with the app, so users do not install Python. Most of its heavy work runs inside C and C++ libraries.
 
 ## App stack
 
 | Part | Choice | Why |
 |---|---|---|
-| App framework | Tauri 2 | Small app, Rust core |
-| Core language | Rust | Fast, low memory |
-| Interface | React + TypeScript + Tailwind CSS | Large community, easy to style |
-| Build tool | Vite | Works well with Tauri |
-| Worker | Python, packaged with PyInstaller (one-folder mode) | Best free PDF conversion libraries |
-| Installer | NSIS `setup.exe` | Built into Tauri |
-| Target | Windows 10 and 11, 64-bit | |
+| Framework | Next.js 16 with the App Router | Chosen by the author |
+| Interface | React 19 | Chosen by the author |
+| Language | TypeScript | Next.js default, catches mistakes early |
+| Styling | To be decided with [DESIGN.md](DESIGN.md) | |
+| Heavy work | Web Workers + WebAssembly | Keeps the page responsive |
+| Browsers | Current Chrome, Edge and Firefox on computers | Safari is untested |
 
 ## Engines
 
-| Job | Engine | License |
-|---|---|---|
-| Merge, split, remove, extract, reorder, rotate | qpdf | Apache-2.0 |
-| Page previews | PDFium | BSD-3-Clause / Apache-2.0 |
-| Crop, page numbers, compress | PyMuPDF | AGPL-3.0 |
-| Repair | qpdf, then PyMuPDF if that fails | Apache-2.0 / AGPL-3.0 |
-| Word, PowerPoint, Excel to PDF (default) | LibreOffice | MPL-2.0 |
-| Same, if the user turns it on | Microsoft Office, only if already installed | User's own copy |
-| PDF to Word | pdf2docx | MIT, but it needs PyMuPDF. Its docs still say AGPL-3.0, so check the locked version |
-| PDF to PowerPoint | PyMuPDF + python-pptx (our own code) | AGPL-3.0 / MIT |
-| PDF to Excel | PyMuPDF table finder + openpyxl | AGPL-3.0 / MIT |
-| PDF to Markdown | PyMuPDF 2.x (PyMuPDF4LLM is now built in) | AGPL-3.0 |
-| Read CR3 and RAW | rawpy (LibRaw) | MIT / LGPL-2.1 or CDDL-1.0 |
-| Read HEIC (input only) | pi-heif (libheif, libde265) | BSD-3-Clause / LGPL-3.0 |
-| Read and write PNG and JPG | Pillow | MIT-CMU |
-| OCR (English) | OCRmyPDF 17.1 or later + pypdfium2 + Tesseract | MPL-2.0 / BSD-3-Clause or Apache-2.0 / Apache-2.0 |
+Sizes are before compression.
 
-## Project license: AGPL-3.0
+| Job | Engine | npm package | Size | License |
+|---|---|---|---|---|
+| Previews, merge, split, remove, extract, reorder, rotate, crop, page numbers, compress | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
+| Repair | qpdf, then MuPDF.js if that fails | `@neslinesli93/qpdf-wasm` | 1.3 MB | Apache-2.0, wrapper ISC |
+| OCR (English) | Tesseract.js, on pages drawn by MuPDF.js | `tesseract.js` | 6 to 14 MB | Apache-2.0 |
+| Read HEIC | libheif | `libheif-js` | 1.5 MB | LGPL-3.0 |
+| Read CR3 and RAW | LibRaw | `libraw-wasm` | 1.5 MB | LGPL-2.1 or CDDL-1.0, wrapper ISC |
+| Read and write PNG and JPG | The browser itself | none | 0 | |
+| Pack several results into a ZIP | JSZip | `jszip` | under 1 MB | MIT |
+| PDF to Word | PyMuPDF + pdf2docx on Pyodide | `@bentopdf/pymupdf-wasm` | 52 MB | AGPL-3.0 |
+| PDF to PowerPoint | PyMuPDF + python-pptx (our own code) | same, plus python-pptx | same | AGPL-3.0 / MIT |
+| PDF to Excel | PyMuPDF table finder + openpyxl | same, plus openpyxl | same | AGPL-3.0 / MIT |
+| PDF to Markdown | PyMuPDF + PyMuPDF4LLM | same, plus pymupdf4llm | same | AGPL-3.0 |
+| Word, PowerPoint, Excel to PDF | LibreOffice | `@matbee/libreoffice-converter` | 236 MB | MPL-2.0 |
 
-PyMuPDF is free under AGPL-3.0, so Zoroarks uses **AGPL-3.0** too. The full text is in the `LICENSE` file. In practice:
-
-- Publish the full source code of every version you release.
-- Include the license texts of all engines in the app.
-- Zoroarks is free of charge. Anyone may use, change and share it under the same license.
-- The project stays open source. A closed-source version would need a paid PyMuPDF license.
-
-This is a plain summary, not legal advice.
+Pyodide runs Python inside the browser. Users do not install Python or LibreOffice.
 
 ## How one job runs
 
 1. The user drops in files and picks options.
-2. The Rust core checks each file's type, password and size, and the free disk space. If a PDF is locked, the app asks for its password.
+2. The app checks each file's type and size, and asks for a password if a PDF is locked.
 3. The job enters the queue.
-4. A separate process does the work and reports progress.
-5. The result is written to a temporary file and checked that it opens.
-6. The finished file moves to the output folder. If the name is taken, a number is added, such as `report (1).pdf`.
+4. A new Web Worker loads the engine, does the work and reports progress.
+5. The app checks that the result opens.
+6. The user downloads the result. Several results are packed into one ZIP. The browser picks the folder and renames duplicates.
+7. The worker is closed, so its memory is given back.
 
-## Rules for memory and speed
+Cancelling a job closes its worker straight away.
 
-- Work page by page, or in small groups of pages, where the engine allows it.
-- Pass file paths between parts, never whole files.
-- Run at most 2 heavy jobs at once by default.
-- Close each worker process when its job ends, so memory is returned to Windows.
-- Load previews only for pages on screen.
+## Rules for running locally
+
+- **Listen on this computer only** (`127.0.0.1`). By default Next.js can also be reached by other devices on the same network.
+- **Send two headers on every response:** `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. LibreOffice needs them. Set them in the Next.js config.
+- **Do not use static export** (`output: 'export'`), because it does not support custom headers.
+- **Copy engine files from their npm packages into `public/engines/`** during setup. Keep that folder out of Git.
+- **Turn off Next.js telemetry**, which reports usage to its makers by default.
+- **Keep fonts in the project.** Do not load them from the internet.
+
+## Rules for memory
+
+- Run one heavy job at a time. An engine can use about 4 GB at most, and the browser may stop it earlier.
+- Work page by page where the engine allows it.
+- Hand files to workers without copying them where possible.
+- Draw previews only for pages on screen, and release them afterwards.
+- Warn before starting a very large file. Set the limits by testing.
 
 ## Rules for HEIC
 
-- Keep all HEIC code in its own file in `worker/`. No other tool may import pi-heif directly.
-- The app must build and run without pi-heif. HEIC files then get a clear "not supported" message, and other image types still work.
-- If the patent position becomes a problem, use Windows' own HEIC support instead, or drop HEIC.
+- Keep all HEIC code in its own module. No other tool may use libheif directly.
+- The app must work without it. HEIC files then get a clear "not supported" message, and other image types still work. Test this before the image converter counts as done.
+- HEIC uses patented video compression (HEVC). Reading only, and not hosting the app, lowers the risk but does not remove it.
 
-## Rules for safety
-
-- Never overwrite the original file or any other existing file.
-- Use a PDF password for that job only. Never save it, log it or put it on a command line.
-- Warn the user that the output of a locked PDF is not password-protected.
-- One broken file must not stop the other jobs or crash the app.
-- Every job can be cancelled and has a time limit.
-- Run LibreOffice and Microsoft Office hidden, with macros disabled.
-- Delete temporary files after each job and at startup.
-- No tracking and no uploads.
-
-## Suggested folders
+## Folders
 
 ```text
-zoroarks-desktop/
-  src/            React interface
-  src-tauri/      Rust core, job queue, installer settings
-  worker/         Python worker, one file per tool
-  engines/        qpdf, PDFium, Tesseract, LibreOffice
-  tests/          sample files and quality checks
-  docs/           ARCHITECTURE.md, FEATURES.md
-  README.md, AGENTS.md, LICENSE
+app/              pages, one per tool
+components/       shared interface parts
+lib/              job queue, file checks, saving
+workers/          Web Workers, one per tool
+engines/          one small module per engine
+public/engines/   engine files copied during setup, not in Git
+tests/            quality checks
+docs/             ARCHITECTURE.md, DESIGN.md, FEATURES.md
+README.md, AGENTS.md, LICENSE
 ```
+
+## License: AGPL-3.0
+
+MuPDF and PyMuPDF are free under AGPL-3.0, so Zoroarks uses it too. The full text is in the `LICENSE` file.
+
+- Zoroarks is free of charge. Anyone may use, change and share it under the same license.
+- Anyone who shares a changed version, or runs it for others over a network, must offer its source code.
+- Keep the license texts of all engines with the app.
+
+This is a plain summary, not legal advice.
 
 ## Known risks
 
 | Risk | Plan |
 |---|---|
-| pdf2docx is no longer maintained by its owner | Lock the version, keep our own copy, and fix bugs ourselves |
+| LibreOffice is about 240 MB and slow to start | Build it last, load it only when needed, and show progress |
+| Office files that use fonts the engine lacks will look different | Include free look-alike fonts, and tell users |
+| Large files can run out of memory | Warn early, one job at a time, show a clear message |
+| The LibreOffice, PyMuPDF and qpdf packages are run by small teams | Lock the versions, and keep each engine replaceable |
+| The browser build of PyMuPDF is older than the normal one, and its makers call browser support experimental | Test table finding and Markdown before building their screens |
+| pdf2docx is no longer maintained by its owner | Lock the version and fix bugs in our own copy |
 | Complex PDF layouts will not convert perfectly | Test on real files and tell users when a page is difficult |
-| LibreOffice adds several hundred MB | Accept it. It is the default engine, so it must ship with the app |
-| Older PCs may lack WebView2 | Use Tauri's `offlineInstaller` option (adds about 127 MB) |
-| HEIC uses patented video compression (HEVC) | Input only, with no encoder in the app. This lowers the risk but does not remove it, so check the position on reading HEIC before release. Keep HEIC a separate, removable part (see below) |
-| Engines open untrusted files, and the app never checks for updates | Before each release, update engines that have security fixes. Show the version and release date in the app, and tell users to check the download page |
-| No code signing certificate | Windows may show an "unknown publisher" warning |
+| Saving through the browser drops hidden photo data and color profiles | Copy the data across, and convert colors properly |
+| Engines open untrusted files | They run inside the browser's sandbox. Update engines that have security fixes |
 
-## What has been tested
+## Test these first
 
-A quick test on Linux with small sample files worked for these: merge, rotate, crop, page numbers, Word to PDF, PDF to Word, PDF to Markdown, table finding, HEIC reading (with pillow-heif, not yet pi-heif), and OCR.
+Each is a small experiment, best done before building the screens that depend on it.
 
-- OCR worked without Ghostscript when saving a normal PDF. OCRmyPDF 17.1 and later no longer require it if pypdfium2 is installed. Confirm this on Windows.
-- The table finder added empty columns in one test, so PDF to Excel needs a clean-up step.
-
-**Still to test:** everything on Windows, LibreOffice and Microsoft Office export, PDF to PowerPoint, real RAW photos, and large or complex files.
+1. PDF to Word on real, complex files
+2. LibreOffice starting in Chrome, Edge and Firefox, with time and memory measured
+3. A 500-page PDF through merge and compress
+4. Real CR3 and iPhone HEIC photos
+5. An OCR result that is searchable and looks unchanged
 
 ## Sources
 
-- Tauri Windows installer: https://v2.tauri.app/distribute/windows-installer/
-- Tauri external programs: https://v2.tauri.app/develop/sidecar/
+- BentoPDF: https://github.com/alam00000/bentopdf
+- MuPDF.js: https://www.npmjs.com/package/mupdf
+- PyMuPDF in the browser: https://pymupdf.readthedocs.io/en/latest/pyodide.html
+- PyMuPDF browser package: https://www.npmjs.com/package/@bentopdf/pymupdf-wasm
+- LibreOffice browser package: https://www.npmjs.com/package/@matbee/libreoffice-converter
+- Tesseract.js: https://github.com/naptha/tesseract.js
+- libheif-js: https://www.npmjs.com/package/libheif-js
+- libraw-wasm: https://github.com/ybouane/libraw-wasm
+- Next.js static export limits: https://nextjs.org/docs/app/guides/static-exports
 - pdf2docx status: https://github.com/ArtifexSoftware/pdf2docx
-- PyMuPDF: https://github.com/pymupdf/pymupdf
-- LibRaw: https://github.com/LibRaw/LibRaw
-- libheif: https://github.com/strukturag/libheif
-- pi-heif: https://pypi.org/project/pi-heif/
-- OCRmyPDF: https://github.com/ocrmypdf/OCRmyPDF
-- OCRmyPDF 17 release notes: https://ocrmypdf.readthedocs.io/en/stable/releasenotes/version17.html

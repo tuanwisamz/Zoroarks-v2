@@ -1,14 +1,14 @@
-# Zoroarks Desktop: Feature List
+# Zoroarks: Feature List
 
-19 features, all offline. See `ARCHITECTURE.md` for the engines behind them.
+19 features, all running inside the browser. See [ARCHITECTURE.md](ARCHITECTURE.md) for how they work.
 
 ## Convert to PDF
 
 | # | Feature | Input | Notes |
 |---|---|---|---|
-| 1 | Word to PDF | DOC, DOCX | Uses LibreOffice. Users who have Microsoft Office can switch to it in settings |
-| 2 | PowerPoint to PDF | PPT, PPTX | Same |
-| 3 | Excel to PDF | XLS, XLSX | Same. Wide sheets need a "fit to page" option |
+| 1 | Word to PDF | DOC, DOCX | Keeps the layout as close to the original as possible |
+| 2 | PowerPoint to PDF | PPT, PPTX | One slide becomes one page |
+| 3 | Excel to PDF | XLS, XLSX | Includes a "fit to page" option for wide sheets |
 
 ## Convert from PDF
 
@@ -35,7 +35,7 @@ Photo quality rules:
 
 - Save as JPG by default. PNG files are much larger.
 - Apply the photo's rotation once, then reset its orientation tag, so it is never turned twice.
-- Keep the color profile, even when hidden photo data is removed.
+- Colors must match the original, even when hidden photo data is removed.
 - Tell users that HDR photos may look flatter, and that Live Photos become still images.
 
 ## Organize
@@ -66,43 +66,58 @@ Photo quality rules:
 
 ## Every tool should have
 
-- Drag and drop
-- Several files at once
-- Progress bar and cancel button
-- Choice of output folder
-- Clear error messages
-- Original files left unchanged
-- No existing file overwritten: if a name is taken, a number is added
+**Adding files**
+
+- Drag and drop, and a button to pick files
+- Several files at once, shown in a clear list where files can be removed
 - A password prompt for locked PDFs, with a warning that the output is not password-protected
+- A warning before starting a file that is likely too large for the browser
+
+**While it runs**
+
+- A progress bar and a cancel button
+- A warning before closing or reloading the tab, because that stops the job
+- Clear error messages, shown next to the file they belong to
+
+**Saving**
+
+- A download button. Several results download together as one ZIP
+- Clear file names, based on the original name and the tool used
+- Original files left unchanged
 
 ## Build order
 
-| Phase | Features | Difficulty |
+| Phase | What gets built | Difficulty |
 |---|---|---|
-| 1 | 9 to 15, and 19 | Easy |
-| 2 | 1 to 3, 8, and 16 to 18 | Medium |
-| 3 | 4 to 7 | Hard |
+| 1 | Organize tools and page numbers (9 to 15, 19) | Easy |
+| 2 | Images, compress, repair and OCR (8, 16 to 18) | Medium |
+| 3 | PDF to Word, PowerPoint, Excel and Markdown (4 to 7) | Hard |
+| 4 | Word, PowerPoint and Excel to PDF (1 to 3) | Hard |
 
-Start with **Merge**. It sets up the file picker, job queue, progress bar and saving, which every other tool reuses.
+Start with **Merge**. It creates the parts every other tool reuses: adding files, progress, cancelling and downloading.
 
-Phase 1 also needs the packaged Python worker, because Crop and Page numbers use PyMuPDF. Set it up after the qpdf tools work.
+Finish and check one phase before starting the next.
 
 ## When is a feature done?
 
 - [ ] Works on small, large (500+ pages) and complex files
+- [ ] A file that is too large gives a clear message instead of a crashed tab
 - [ ] Handles damaged files without crashing
 - [ ] Asks for the password of a locked PDF, and handles a wrong one or a cancel
-- [ ] Output opens in Microsoft Office or a normal PDF reader
+- [ ] Word, PowerPoint and Excel files open correctly in Microsoft Office and LibreOffice
+- [ ] PDFs open correctly in a browser and a PDF reader
 - [ ] Output has been compared with the original by eye
-- [ ] Memory use stays steady on large files
-- [ ] Works with the internet turned off
+- [ ] The page stays responsive while a job runs
+- [ ] Running many jobs in a row does not slow the tab down
+- [ ] Works in current Chrome, Edge and Firefox on a computer
+- [ ] Works with the internet turned off, with no requests to other addresses
 
 Extra checks for the image converter:
 
 - [ ] Real iPhone HEIC photos open: portrait, landscape, HDR and Live Photo
+- [ ] Real CR3 files open
 - [ ] Rotation and colors match the original
 - [ ] Hidden photo data is kept by default, and gone when the user removes it
-- [ ] Other image types still work when pi-heif is left out
 
 ## Not included
 
@@ -110,3 +125,4 @@ Extra checks for the image converter:
 - **Edit:** edit PDF, watermark, forms
 - **Security and review:** protect, unlock (as its own tool), sign, redact, compare
 - **Other:** AI summary, translate, scan to PDF, workflows
+- **Platforms:** phones, tablets, public hosting, user accounts
