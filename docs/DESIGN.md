@@ -1,46 +1,63 @@
 # Zoroarks: Design
 
-How the app looks and behaves. The author fills this in. Replace each "To be decided" with your choice.
+How the app looks and behaves.
 
 Items listed under "Must include" come from [FEATURES.md](FEATURES.md), so every design needs a place for them.
 
 ## Look and feel
 
-- **Style in a few words:** To be decided
-- **Apps or sites to take inspiration from:** To be decided
-- **Things to avoid:** To be decided
-- **Logo:** To be decided
+- **Style in a few words:** Deep green and gold, thin art deco lines, calm and easy to use
+- **Apps or sites to take inspiration from:** The "Green Elegant Star Line" presentation for color, line drawings and the star. Squoosh for behavior: one task on screen, done in the browser
+- **Things to avoid:**
+  - Christmas or church images and words
+  - The presentation's script font, all-capitals labels and paper texture
+  - Grids of identical rounded cards, gradients and soft grey shadows
+  - Any likeness of the Pokémon Zoroark
+- **Logo:** A letter Z drawn in double lines, like the title letters in the presentation. Draw it as an original SVG, not from a font file. Gold on dark, green on light. Below 24 px, use a solid Z. In the header, the name "Zoroarks" sits beside it in Federo
+
+**The one bold element:** the eight-point star with rays, used only in the drop area. Everything around it stays plain.
 
 ## Colors
 
 | Use | Light | Dark |
 |---|---|---|
-| Background | To be decided | To be decided |
-| Text | To be decided | To be decided |
-| Main action | To be decided | To be decided |
-| Success | To be decided | To be decided |
-| Warning | To be decided | To be decided |
-| Error | To be decided | To be decided |
+| Background | `#E6EDE5` | `#2F4632` |
+| Panel | `#F8FAF7` | `#263A29` |
+| Text | `#1D3022` | `#F3EBDC` |
+| Secondary text | `#465A49` | `#C9D3C4` |
+| Page titles | `#2F4632` | `#D6BA8E` |
+| Main action | `#2F4632` with `#F3EBDC` text | `#D6BA8E` with `#1D3022` text |
+| Line drawings | `#765619` | `#D6BA8E` |
+| Field and button borders | `#6B806D` | `#8FA78F` |
+| Success | `#17663A` | `#9FE0B0` |
+| Warning | `#8A4600` | `#FFB066` |
+| Error | `#A3261F` | `#FFB3A8` |
 
-**Dark mode:** To be decided
+**Dark mode:** Dark green is the default. A labeled switch in the header changes to light, and the choice is remembered on that computer. PDF page previews always keep their real colors.
 
 ## Text
 
 | Use | Font | Size | Weight |
 |---|---|---|---|
-| Page title | To be decided | To be decided | To be decided |
-| Section title | To be decided | To be decided | To be decided |
-| Body | To be decided | To be decided | To be decided |
-| Button | To be decided | To be decided | To be decided |
+| Page title | Federo | 40 px, line height 48 px | 400 |
+| Section title | Glacial Indifference | 22 px, line height 28 px | 700 |
+| Body | Glacial Indifference | 17 px, line height 26 px | 400 |
+| Button | Glacial Indifference | 17 px, line height 24 px | 700 |
+| Small text | Glacial Indifference | 15 px, line height 22 px | 400 |
 
-Fonts must be free to share, because they ship with the app.
+- Use sentence case everywhere. Keep paragraphs under 75 characters per line.
+- Use Federo only for page titles and the name in the header.
+- Use `system-ui` as the fallback, because file names may contain Arabic, Chinese, Tamil or other letters these fonts lack.
+- Turn on `tabular-nums` for file sizes, page counts and percentages.
+
+Fonts must be free to share, because they ship with the app. Include the Open Font License text for both.
 
 ## Spacing and shape
 
-- **Spacing steps:** To be decided
-- **Corner roundness:** To be decided
-- **Borders and shadows:** To be decided
-- **Smallest window width to support:** To be decided
+- **Spacing steps:** 4, 8, 12, 16, 24, 32, 48 and 72 px
+- **Corner roundness:** 4 px for buttons and fields, 8 px for panels, 0 for page previews because paper has square corners
+- **Borders and shadows:** 1 px borders on fields and secondary buttons. Panels stand out by color. Only a page or file being dragged has a shadow
+- **Smallest window width to support:** 960 px. Below that, the options panel moves under the files, so zooming in never hides anything
 
 ## Screens
 
@@ -48,13 +65,23 @@ Fonts must be free to share, because they ship with the app.
 
 **Must include:** all 19 tools in their groups, and a short note that files stay on the computer.
 
-**Layout:** To be decided
+**Layout:** Left-aligned, up to 1200 px wide.
+
+- **Header:** logo and name on the left, theme switch on the right.
+- **Top:** the title "Choose a PDF tool", then "Your files stay on this computer."
+- **Tools:** one wide row per group. The group name is on the left. Its tools are on the right in up to three columns, each with a line icon, a name and a short description.
+- **Dividers:** a thin line between groups. All 19 tools are visible without opening a menu.
 
 ### Tool page
 
 **Must include:** drop area with a button to pick files, file list with remove and reorder, the tool's options, and a start button.
 
-**Layout:** To be decided
+**Layout:** Files on the left, a 320 px options panel on the right.
+
+- **Empty:** the drop area fills the left side. The star sits above "Drop PDF files here" and a "Choose files" button. Change "PDF" to match what the tool accepts.
+- **With files:** the drop area shrinks to a slim bar above the list, with an "Add files" button.
+- **File row:** drag handle, name, page count, size, "Move up", "Move down" and "Remove". Long names are shortened in the middle so the file ending stays visible.
+- **Options panel:** the start button stays visible at the bottom. It names the action, such as "Merge PDFs", never "Submit".
 
 ### Page view
 
@@ -62,26 +89,40 @@ Used by remove, extract, reorder, rotate and crop.
 
 **Must include:** page previews, selecting pages, and dragging pages into order.
 
-**Layout:** To be decided
+**Layout:** A page grid on the left and the same 320 px options panel on the right.
+
+- **Toolbar:** stays at the top with "Select all", "Clear selection" and the number of pages selected.
+- **Previews:** about 160 px wide, with the page number below.
+- **Selected page:** a 3 px main action outline and a check mark in the corner.
+- **Reorder:** each page has a move handle. A thick line shows where the page will land.
+- **Remove:** pages chosen for removal are dimmed and labeled "Will be removed".
+- **Crop:** one large page with a crop frame, and the other pages in a strip on the left.
 
 ### Progress and results
 
 **Must include:** progress for each file, a cancel button, download buttons for one file or all as a ZIP, and errors shown next to the file they belong to.
 
-**Layout:** To be decided
+**Layout:** Replaces the file list in the same place, so files keep their order.
+
+- **Working:** each row shows a thin progress line, a percentage and a status in words. "Cancel" takes the start button's place.
+- **Done:** each finished row shows a check mark, the new size and "Download".
+- **All done:** "Download all as ZIP" becomes the main action when there are two or more files. "Start again" sits beside it as a secondary button.
+- **Failed:** the error appears inside that file's row. The other files continue and can still be downloaded.
 
 ## Messages
 
+Every message has an icon and words. Messages about one file appear inside its row.
+
 | Moment | Must say | Look |
 |---|---|---|
-| Locked PDF | Ask for the password. The new file will not be protected | To be decided |
-| Scanned PDF | This file has no real text. Offer OCR first | To be decided |
-| File may be too large | It may fail in the browser. Continue or cancel | To be decided |
-| Engine loading | What is loading, and its progress | To be decided |
-| Conversion failed | What went wrong and what to do next | To be decided |
+| Locked PDF | Ask for the password. The new file will not be protected | In the file's row: lock icon, password field with a show button, and "Unlock". The protection note sits below the field in normal text |
+| Scanned PDF | This file has no real text. Offer OCR first | In the file's row: warning icon, "Run OCR first" as the main button and "Continue without OCR" as the secondary button |
+| File may be too large | It may fail in the browser. Continue or cancel | In the file's row: warning icon and file size, with "Continue" and "Cancel" |
+| Engine loading | What is loading, and its progress | In the options panel, above the start button: the name of what is loading, a progress line and a percentage |
+| Conversion failed | What went wrong and what to do next | In the file's row: error icon, the cause in bold, the next step in normal text, and "Try again" |
 | Closing the tab during a job | The job will stop | Shown by the browser, cannot be styled |
-| Crop | Hidden content is not deleted | To be decided |
-| Phone or tablet | Zoroarks works on computers only | To be decided |
+| Crop | Hidden content is not deleted | In the options panel, always visible above the start button: info icon and normal text. It cannot be dismissed |
+| Phone or tablet | Zoroarks works on computers only | Full page: logo, title and one sentence. Shown by device type, not window width, so a small or zoomed computer window still works |
 
 ## Accessibility
 
@@ -89,7 +130,17 @@ Used by remove, extract, reorder, rotate and crop.
 - Text is easy to read against its background.
 - Color is never the only way to show meaning.
 - Moving effects respect the "reduce motion" setting.
+- Text has a contrast of at least 4.5 to 1. Borders of fields and buttons have at least 3 to 1.
+- Keyboard focus shows as a 2 px outline in the text color, with a 2 px gap.
+- To move a page, focus its move handle and press Space. Move with the arrow keys, press Space to drop, or Escape to cancel.
+- Crop frame handles move with the arrow keys.
+- Screen readers announce new positions, finished files and errors.
+- Buttons and handles are at least 40 by 40 px.
 
 ## Movement
 
-To be decided
+- **Star:** when files are dragged over the drop area, its rays grow outward over 250 ms. They shrink back if the files leave.
+- **Reordering:** other files or pages slide aside over 150 ms.
+- **Progress lines:** move only when real progress is made.
+- **Everything else:** changes instantly. Nothing animates on page load or while scrolling.
+- **Reduce motion on:** the rays appear at full length and items move without sliding.
