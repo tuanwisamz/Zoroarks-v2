@@ -9,7 +9,7 @@ A Windows app for converting and organizing PDFs, Office documents and photos. I
 - **Private.** No uploads, no tracking, no account.
 - **Offline.** Installing and using the app needs no internet.
 - **Safe for your files.** Your originals are never overwritten.
-- **Free and open source.**
+- **Free and open source.** No paid version.
 
 ## Planned features
 
@@ -17,7 +17,7 @@ A Windows app for converting and organizing PDFs, Office documents and photos. I
 |---|---|
 | Convert to PDF | Word, PowerPoint, Excel |
 | Convert from PDF | Word, PowerPoint, Excel, Markdown |
-| Images | Convert CR3, other RAW, HEIC, PNG and JPG files to HEIC, PNG or JPG |
+| Images | Convert CR3, other RAW, HEIC, PNG and JPG files to PNG or JPG |
 | Organize PDFs | Merge, split, remove pages, extract pages, reorder pages, rotate, crop |
 | Optimize PDFs | Compress, repair, OCR (makes scanned pages searchable) |
 | Edit PDFs | Add page numbers |
@@ -27,9 +27,12 @@ Every tool is planned to support drag and drop, several files at once, a progres
 ## Good to know
 
 - **Windows only.** Zoroarks is designed for 64-bit Windows 10 and 11.
-- **Microsoft Office is optional.** Zoroarks will use it to turn Office files into PDFs if you have it, and LibreOffice if you don't.
+- **You don't need Microsoft Office.** Zoroarks will include LibreOffice to turn Office files into PDFs. If you have Microsoft Office, you can choose to use it instead.
 - **Complex PDFs will not convert perfectly.** Check the result when a page has an unusual layout.
 - **Scanned PDFs need OCR first.** They contain pictures of text, not real text. OCR will support English only.
+- **Locked PDFs need their password.** Zoroarks will ask for it and never save it. The new file will not be password-protected.
+- **Converted photos keep their hidden data** by default, including location. You can choose to remove it.
+- **There are no automatic updates.** The app never goes online, so check for new versions yourself.
 - **Cropping hides content, it does not delete it.** Do not use it to remove private information.
 
 ## For developers
@@ -44,10 +47,12 @@ Features will be built in three phases:
 
 Where to look next:
 
-- [FEATURES.md](FEATURES.md): the full feature list, and what is left out on purpose
-- [ARCHITECTURE.md](ARCHITECTURE.md): engines, design rules and known risks
+- [FEATURES.md](docs/FEATURES.md): the full feature list, and what is left out on purpose
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): engines, design rules and known risks
 - [AGENTS.md](AGENTS.md): rules for AI coding agents
 
 ## License
 
-Zoroarks is planned for release under AGPL-3.0, because it relies on PyMuPDF, which uses that license. The other engines keep their own licenses, listed in [ARCHITECTURE.md](ARCHITECTURE.md#engines).
+Zoroarks is free and open source under the [GNU AGPL-3.0](LICENSE). You may use, change and share it. If you share a changed version, you must share its source code under the same license.
+
+The engines it uses keep their own licenses, listed in [ARCHITECTURE.md](docs/ARCHITECTURE.md#engines).

@@ -6,8 +6,8 @@ Instructions for AI coding agents working on Zoroarks Desktop, an offline Window
 
 ## Read first
 
-- [FEATURES.md](FEATURES.md) decides **what** to build: the 19 features, the build order and what is not included.
-- [ARCHITECTURE.md](ARCHITECTURE.md) decides **how**: the stack, engines, job flow, risks and licenses.
+- [FEATURES.md](docs/FEATURES.md) decides **what** to build: the 19 features, the build order and what is not included.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) decides **how**: the stack, engines, job flow, risks and licenses.
 
 If these documents conflict with each other or with a request, ask. Do not pick one silently.
 
@@ -31,7 +31,9 @@ Use the engine that ARCHITECTURE.md names for each job.
 
 **User files**
 
-- Never overwrite or change an original file.
+- Never change an original file, and never overwrite any existing file. If a name is taken, add a number.
+- Use a PDF password for one job only. Never save it, log it or put it on a command line.
+- Keep photo metadata unless the user chooses to remove it.
 - Write results to a temporary file, check that it opens, then move it to the output folder.
 - Delete temporary files after each job and at startup.
 
@@ -48,9 +50,14 @@ Use the engine that ARCHITECTURE.md names for each job.
 - Work page by page or in small groups where the engine allows it.
 - Load previews only for pages on screen.
 
-**Microsoft Office**
+**Office files**
 
-- Run it hidden, with macros disabled.
+- Use the bundled LibreOffice by default. Use Microsoft Office only if it is installed and the user turned it on.
+- Run either one hidden, with macros disabled.
+
+**License**
+
+- Zoroarks is free and open source under AGPL-3.0. Every dependency must be free and compatible with that license.
 
 ## When to ask
 
@@ -71,6 +78,7 @@ When asking, recommend one option and say why.
 
 1. Start with **Merge**. It sets up the file picker, job queue, progress bar and saving.
 2. Reuse those shared parts in every later tool. Do not build a second version of them.
+   Crop and Page numbers also need the Python worker, so set it up in Phase 1 after the qpdf tools.
 3. Work on one feature at a time, and keep changes small.
 4. Write error messages that tell the user what went wrong and what to do next.
 5. When a decision changes, update the document that records it in the same change.
@@ -80,14 +88,15 @@ When asking, recommend one option and say why.
 - **Windows is untested.** Earlier checks ran on Linux with small files. Do not treat them as proof.
 - **pdf2docx is no longer maintained by its owner.** Keep its version locked and fix bugs in our own copy.
 - **PDF to Excel** can produce empty columns, so it needs a clean-up step.
-- **OCR without Ghostscript** worked on Linux, but is unconfirmed on Windows.
+- **OCR without Ghostscript** needs OCRmyPDF 17.1 or later with pypdfium2. It is unconfirmed on Windows.
 - **Scanned PDFs** have no real text. Detect them and offer OCR before converting.
 - **Crop** hides content without deleting it. Never describe it as removing content.
-- **RAW and CR3** are input only.
+- **RAW, CR3 and HEIC** are input only. For HEIC use pi-heif, not pillow-heif, which includes the x265 encoder. Keep HEIC code separate and removable, as described in [ARCHITECTURE.md](docs/ARCHITECTURE.md#rules-for-heic).
 
 ## Done means
 
-A feature is done when it passes every item in the "When is a feature done?" checklist in [FEATURES.md](FEATURES.md#when-is-a-feature-done). In your report, say what you tested, on which system, and what you did not test.
+A feature is done when it passes every item in the "When is a feature done?" checklist in [FEATURES.md](docs/FEATURES.md#when-is-a-feature-done), including the extra checks for the image converter. In your report, say what you tested, on which system, and what you did not test. Leave the "compared by eye" item for the author to confirm.
 
 ## From Author
 - Dont use any paid sources/engines. Explore free alternative yet give outstanding quality
+- Microsoft Office is the one exception: the user's own installed copy, as an optional setting. The app must never require it.

@@ -6,7 +6,7 @@
 
 | # | Feature | Input | Notes |
 |---|---|---|---|
-| 1 | Word to PDF | DOC, DOCX | Uses Microsoft Office if installed, otherwise LibreOffice |
+| 1 | Word to PDF | DOC, DOCX | Uses LibreOffice. Users who have Microsoft Office can switch to it in settings |
 | 2 | PowerPoint to PDF | PPT, PPTX | Same |
 | 3 | Excel to PDF | XLS, XLSX | Same. Wide sheets need a "fit to page" option |
 
@@ -25,9 +25,18 @@ Scanned PDFs contain no real text. The app should detect this and offer OCR firs
 
 | # | Feature | Input | Output |
 |---|---|---|---|
-| 8 | Image converter | CR3, other RAW, HEIC, PNG, JPG | HEIC, PNG, JPG |
+| 8 | Image converter | CR3, other RAW, HEIC, PNG, JPG | PNG, JPG |
 
-CR3 and RAW are input only, because they hold the camera's original sensor data.
+CR3 and RAW are input only, because they hold the camera's original sensor data. HEIC is input only, because its compression is patented.
+
+Hidden photo data (date, camera, location) is kept by default. A checkbox removes it.
+
+Photo quality rules:
+
+- Save as JPG by default. PNG files are much larger.
+- Apply the photo's rotation once, then reset its orientation tag, so it is never turned twice.
+- Keep the color profile, even when hidden photo data is removed.
+- Tell users that HDR photos may look flatter, and that Live Photos become still images.
 
 ## Organize
 
@@ -63,6 +72,8 @@ CR3 and RAW are input only, because they hold the camera's original sensor data.
 - Choice of output folder
 - Clear error messages
 - Original files left unchanged
+- No existing file overwritten: if a name is taken, a number is added
+- A password prompt for locked PDFs, with a warning that the output is not password-protected
 
 ## Build order
 
@@ -74,18 +85,28 @@ CR3 and RAW are input only, because they hold the camera's original sensor data.
 
 Start with **Merge**. It sets up the file picker, job queue, progress bar and saving, which every other tool reuses.
 
+Phase 1 also needs the packaged Python worker, because Crop and Page numbers use PyMuPDF. Set it up after the qpdf tools work.
+
 ## When is a feature done?
 
 - [ ] Works on small, large (500+ pages) and complex files
-- [ ] Handles damaged and password-protected files without crashing
+- [ ] Handles damaged files without crashing
+- [ ] Asks for the password of a locked PDF, and handles a wrong one or a cancel
 - [ ] Output opens in Microsoft Office or a normal PDF reader
 - [ ] Output has been compared with the original by eye
 - [ ] Memory use stays steady on large files
 - [ ] Works with the internet turned off
 
+Extra checks for the image converter:
+
+- [ ] Real iPhone HEIC photos open: portrait, landscape, HDR and Live Photo
+- [ ] Rotation and colors match the original
+- [ ] Hidden photo data is kept by default, and gone when the user removes it
+- [ ] Other image types still work when pi-heif is left out
+
 ## Not included
 
-- **Convert:** images to PDF, HTML to PDF, PDF to images, PDF/A
+- **Convert:** saving as HEIC, images to PDF, HTML to PDF, PDF to images, PDF/A
 - **Edit:** edit PDF, watermark, forms
-- **Security and review:** protect, unlock, sign, redact, compare
+- **Security and review:** protect, unlock (as its own tool), sign, redact, compare
 - **Other:** AI summary, translate, scan to PDF, workflows
