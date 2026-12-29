@@ -2,7 +2,7 @@
 
 A web app for converting and organizing PDFs, Office documents and photos. It runs on your own computer, inside your browser. Your files are never uploaded.
 
-> **Status: early.** 11 of the 18 tools work: organizing, page numbers, compress, repair and the image converter. Converting PDFs from and to Office files is not built yet.
+> **Status: early.** 15 of the 18 tools work. Turning Word, PowerPoint and Excel files into PDFs is not built yet.
 
 ## Why Zoroarks
 
@@ -13,7 +13,7 @@ A web app for converting and organizing PDFs, Office documents and photos. It ru
 
 ## Features
 
-Ready now: images, organize, optimize and edit. The first two groups are planned.
+Ready now: everything except the first group, which is planned.
 
 | Group | Tools |
 |---|---|
@@ -52,8 +52,9 @@ Press Ctrl+C in the terminal to stop it. Next time, only steps 3 and 4 are neede
 - **There is no public website.** You run Zoroarks yourself.
 - **Very large files may fail.** A browser tab can use only a limited amount of memory.
 - **Office to PDF needs a lot of memory.** It runs a full copy of LibreOffice, about 240 MB on disk and almost 2 GB of memory while it works. You do not need Microsoft Office.
-- **Complex files will not convert perfectly.** Check the result when a page has an unusual layout.
-- **Scanned PDFs do not convert to editable text.** They contain pictures of text, not real text, and Zoroarks does not read text from pictures.
+- **Complex files will not convert perfectly.** Compare the result with your PDF before you use it. Zoroarks tells you which pages were difficult.
+- **Charts, drawings and formulas become pictures** when you turn a PDF into a Word file.
+- **Scanned PDFs do not convert to editable text.** They contain pictures of text, not real text, and Zoroarks does not read text from pictures. It tells you before it starts.
 - **Locked PDFs need their password.** Zoroarks will ask for it and never save it. The new file will not be password-protected.
 - **Converted photos keep their hidden data** by default, including location. You can choose to remove it.
 - **RAW photos look as the camera made them.** Zoroarks uses the full-size picture that many cameras store inside the RAW file. If there is none, it develops the photo itself, so the colors can differ a little from the camera's own.

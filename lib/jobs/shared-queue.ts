@@ -1,6 +1,7 @@
 import { JobError } from "@/engines/errors";
 import { MUPDF_WASM_URL } from "@/engines/mupdf/load";
-import type { Operation } from "./protocol";
+import type { PythonTask } from "@/engines/pymupdf/load";
+import type { Operation, PhotoOperation } from "./protocol";
 import { JobQueue, type JobWorker } from "./queue";
 
 let engine: Promise<WebAssembly.Module> | undefined;
@@ -32,16 +33,19 @@ export function loadMupdfOnce(onPercent: (percent: number) => void = () => {}) {
   return engine;
 }
 
-/** These jobs do not touch a PDF, so they do not wait for the PDF engine. */
-const withoutMupdf = new Set<Operation>(["inspect-photo", "photo", "zip"]);
-const isPhotoJob = (operation: Operation) => operation === "photo" || operation === "inspect-photo";
+const photoJobs = new Set<Operation>(["inspect-photo", "photo"] satisfies PhotoOperation[]);
+const pythonJobs = new Set<Operation>(["to-word", "to-powerpoint", "to-excel", "to-markdown"] satisfies PythonTask[]);
+/** These jobs do not wait for MuPDF. Photos and ZIPs hold no PDF, and Python brings its own copy. */
+const needsMupdf = (operation: Operation) => !photoJobs.has(operation) && !pythonJobs.has(operation) && operation !== "zip";
 
 /** The one queue that every tool shares, so only one heavy job runs at a time. */
 export const jobQueue = new JobQueue({
-  loadEngine: async (operation, onPercent) => (withoutMupdf.has(operation) ? undefined : loadMupdfOnce(onPercent)),
+  loadEngine: async (operation, onPercent) => (needsMupdf(operation) ? loadMupdfOnce(onPercent) : undefined),
   // The bundler finds the workers by these exact lines, so the address cannot be a variable.
   createWorker: (operation) =>
-    (isPhotoJob(operation)
+    (photoJobs.has(operation)
       ? new Worker(new URL("../../workers/photo.worker.ts", import.meta.url), { type: "module", name: "photo" })
-      : new Worker(new URL("../../workers/pdf.worker.ts", import.meta.url), { type: "module", name: "pdf" })) as JobWorker,
+      : pythonJobs.has(operation)
+        ? new Worker(new URL("../../workers/python.worker.ts", import.meta.url), { type: "module", name: "python" })
+        : new Worker(new URL("../../workers/pdf.worker.ts", import.meta.url), { type: "module", name: "pdf" })) as JobWorker,
 });

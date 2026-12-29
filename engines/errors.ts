@@ -13,6 +13,9 @@ export type ProblemCode =
   | "damaged-photo"
   | "incomplete-photo"
   | "no-heic"
+  | "scan"
+  | "no-text"
+  | "no-tables"
   | "engine-load"
   | "engine-failed"
   | "cancelled";

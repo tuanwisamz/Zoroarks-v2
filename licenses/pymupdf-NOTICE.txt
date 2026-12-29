@@ -1,0 +1,37 @@
+Zoroarks uses these programs to turn PDFs into Word, PowerPoint, Excel and Markdown files.
+Every wheel (.whl) in this folder also holds its own license text.
+
+PyMuPDF 1.26.3 with MuPDF
+  License: GNU Affero General Public License, version 3. See LICENSE.txt.
+  Source code: https://github.com/pymupdf/PyMuPDF
+  Browser build: https://github.com/alam00000/bentopdf-pymupdf-wasm (npm: @bentopdf/pymupdf-wasm 0.11.16)
+
+Pyodide 0.28.0a3
+  License: Mozilla Public License, version 2.0. See LICENSE-pyodide.txt.
+  Source code: https://github.com/pyodide/pyodide
+
+Python 3.13.2
+  License: Python Software Foundation License. See LICENSE-python.txt.
+  Source code: https://github.com/python/cpython
+
+lxml 5.4.0, with libxml2 and libxslt
+  License: BSD-3-Clause (lxml), MIT (libxml2 and libxslt)
+  Source code: https://github.com/lxml/lxml
+
+typing_extensions 4.12.2
+  License: Python Software Foundation License
+  Source code: https://github.com/python/typing_extensions
+
+python-docx 1.2.0
+  License: MIT
+  Source code: https://github.com/python-openxml/python-docx
+
+python-pptx 1.0.2
+  License: MIT
+  Source code: https://github.com/scanny/python-pptx
+
+openpyxl 3.1.5 and et_xmlfile 2.0.0
+  License: MIT
+  Source code: https://foss.heptapod.net/openpyxl
+
+The files in the folder "python" are part of Zoroarks itself.

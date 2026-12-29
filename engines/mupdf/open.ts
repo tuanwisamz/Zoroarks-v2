@@ -1,6 +1,7 @@
 import type { PDFDocument } from "mupdf";
 import type { ByteSource } from "../byte-source";
 import { JobError, toJobError } from "../errors";
+import { findScans, type Scanned } from "./find-scans";
 import type { Mupdf } from "./load";
 
 const HEADER_AREA = 1024;
@@ -44,9 +45,11 @@ export interface PdfFacts {
   pages: number;
   /** The file was damaged, and the engine rebuilt what it could. */
   repaired: boolean;
+  /** Only known when it was asked for. */
+  scanned?: Scanned;
 }
 
-export function inspectPdf(mupdf: Mupdf, source: ByteSource, password?: string): PdfFacts {
+export function inspectPdf(mupdf: Mupdf, source: ByteSource, password?: string, lookForScans = false): PdfFacts {
   const result = openPdf(mupdf, source, password);
   if (result.locked) return { locked: true, pages: 0, repaired: false };
   const { document } = result;
@@ -56,6 +59,7 @@ export function inspectPdf(mupdf: Mupdf, source: ByteSource, password?: string):
     if (!document.findPage(index).isDictionary()) throw new JobError("damaged");
   }
   const repaired = document.wasRepaired();
+  const scanned = lookForScans ? findScans(document) : undefined;
   document.destroy();
-  return { locked: false, pages, repaired };
+  return { locked: false, pages, repaired, ...(scanned && { scanned }) };
 }

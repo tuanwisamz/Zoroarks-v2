@@ -16,10 +16,10 @@
 |---|---|---|---|
 | 4 | PDF to Word | DOCX | Keeps text, images and tables editable where possible |
 | 5 | PDF to PowerPoint | PPTX | One page becomes one slide |
-| 6 | PDF to Excel | XLSX | Extracts tables |
-| 7 | PDF to Markdown | MD | Keeps headings, lists and tables |
+| 6 | PDF to Excel | XLSX | Extracts tables, each on its own sheet or all on one |
+| 7 | PDF to Markdown | MD | Keeps headings, lists and tables. Leaves out pictures |
 
-Scanned PDFs contain no real text, so the result can only hold pictures of the pages. The app should detect this and say so first.
+Scanned PDFs contain no real text. The app detects this and says so first. Word and PowerPoint files can then only hold pictures of the pages. Excel and Markdown need text, so they refuse a scan. When a scanner program already put invisible words into the PDF, those words are used.
 
 ## Images
 

@@ -23,3 +23,19 @@ export function splitName(name: string): { start: string; end: string } {
   if (letters.length <= LONG_NAME) return { start: name, end: "" };
   return { start: letters.slice(0, -KEPT_END).join(""), end: letters.slice(-KEPT_END).join("") };
 }
+
+const MOST_GROUPS = 8;
+
+/** [4, 5, 6, 9] becomes "Pages 4-6 and 9", and [2] becomes "Page 2". A long list only becomes "120 pages". */
+export function pageList(pages: number[]): string {
+  const groups: [first: number, last: number][] = [];
+  for (const page of pages) {
+    const group = groups.at(-1);
+    if (group && page === group[1] + 1) group[1] = page;
+    else groups.push([page, page]);
+  }
+  if (groups.length > MOST_GROUPS) return plural(pages.length, "page");
+  const words = groups.flatMap(([first, last]) => (last - first > 1 ? [`${first}-${last}`] : last > first ? [`${first}`, `${last}`] : [`${first}`]));
+  const last = words.pop();
+  return `${pages.length === 1 ? "Page" : "Pages"} ${words.length > 0 ? `${words.join(", ")} and ${last}` : last}`;
+}

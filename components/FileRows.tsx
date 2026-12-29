@@ -223,6 +223,16 @@ export function FileMessage({ item, files, onRemove }: { item: FileItem; files: 
         </div>
       </Message>
     );
+  } else if (state.status === "scan") {
+    message = (
+      <Message kind="warning" title="This PDF is a scan. It holds pictures of pages, but no real text.">
+        <p>The new file will hold those pictures. You will not be able to edit the words.</p>
+        <div className={styles.choices}>
+          <Button onClick={() => files.acceptScan(item)}>Continue</Button>
+          <Button onClick={onRemove}>Cancel</Button>
+        </div>
+      </Message>
+    );
   } else if (state.status === "failed") {
     const { cause, next } = problems[state.code];
     message = (
@@ -235,11 +245,20 @@ export function FileMessage({ item, files, onRemove }: { item: FileItem; files: 
         )}
       </Message>
     );
-  } else if (state.status === "ready" && state.repaired) {
+  } else if (state.status === "ready" && (state.repaired || state.someScans)) {
     message = (
-      <Message kind="warning" title={`This PDF is damaged, but ${plural(state.pages, "page")} could be recovered.`}>
-        <p>Check these pages in the finished file.</p>
-      </Message>
+      <>
+        {state.repaired && (
+          <Message kind="warning" title={`This PDF is damaged, but ${plural(state.pages, "page")} could be recovered.`}>
+            <p>Check these pages in the finished file.</p>
+          </Message>
+        )}
+        {state.someScans && (
+          <Message kind="warning" title="Some pages of this PDF are scans, without real text.">
+            <p>The words on those pages cannot be edited or copied in the new file.</p>
+          </Message>
+        )}
+      </>
     );
   }
   return message && <div className={styles.message}>{message}</div>;

@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working on Zoroarks, a web app that converts and organizes documents and images inside the browser. It has no backend.
 
-**Current state:** Phases 1 and 2 are built: Merge, split, remove, extract, reorder, rotate, crop, page numbers, image converter, compress and repair. The other 7 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
+**Current state:** Phases 1 to 3 are built: Merge, split, remove, extract, reorder, rotate, crop, page numbers, image converter, compress, repair, and PDF to Word, PowerPoint, Excel and Markdown. The other 3 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
 
 The project was first planned as a Windows desktop app. That plan is dropped. Ignore Tauri, Rust, installers and Microsoft Office if you find them in the Git history.
 
@@ -72,7 +72,12 @@ When asking, recommend one option and say why.
 
 ## Known traps
 
-- **Only MuPDF, qpdf, libheif and LibRaw are used in the app so far.** PyMuPDF (PDF to Word, Markdown) and LibreOffice passed an early test outside the app, with limits: read "early test results" in ARCHITECTURE.md first. PDF to PowerPoint and Excel are still based on research. Prove an engine on real files before building a screen around it.
+- **LibreOffice is not used in the app yet.** It passed an early test outside the app, with limits: read "early test results" in ARCHITECTURE.md first. Prove an engine on real files before building a screen around it.
+- **Do not go back to pdf2docx or PyMuPDF4LLM.** They lost text and table columns, and were many times slower. Our own code in `engines/pymupdf/python/` replaced them.
+- **After changing a Python file, run `node scripts/copy-engines.mjs`.** The app and the tests use the copy in `public/engines/pymupdf/`.
+- **Word breaks lines on its own.** One extra line pushes text to a new page. After any change in `layout.py` or `to_word.py`, open several results in Microsoft Word and compare the number of pages with the PDF.
+- **One PDF page can be several sections in Word,** such as a wide title above two columns. Never count sections to count pages.
+- **python-pptx and python-docx expect Pillow,** which is not loaded. `pil_stand_in.py` answers for it.
 - **MuPDF loses links, comments, form fields and bookmarks when it copies pages between files.** Use qpdf, as `engines/pick-pages.ts` does.
 - **MuPDF leaves the content of a deleted page inside the file.** Never use `deletePage` to remove pages. Save with `garbage=compact` when using `objstms`.
 - **qpdf fails after several hundred runs in one worker.** Work in batches, each with a new qpdf.

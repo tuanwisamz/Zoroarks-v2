@@ -139,7 +139,7 @@ Every message has an icon and words. Messages about one file appear inside its r
 | Moment | Must say | Look |
 |---|---|---|
 | Locked PDF | Ask for the password. The new file will not be protected | In the file's row: lock icon, password field with a show button, and "Unlock". The protection note sits below the field in normal text |
-| Scanned PDF | This file has no real text, so the result will hold pictures of the pages. Continue or cancel | In the file's row: warning icon, with "Continue" and "Cancel" |
+| Scanned PDF | This file has no real text, so the result will hold pictures of the pages. Continue or cancel | In the file's row: warning icon, with "Continue" and "Cancel". Tools that need text show an error instead |
 | File may be too large | It may fail in the browser. Continue or cancel | In the file's row: warning icon and file size, with "Continue" and "Cancel" |
 | Engine loading | What is loading, and its progress | In the options panel, above the start button: the name of what is loading, a progress line and a percentage |
 | Conversion failed | What went wrong and what to do next | In the file's row: error icon, the cause in bold, the next step in normal text, and "Try again" |

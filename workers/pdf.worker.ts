@@ -6,6 +6,7 @@ import { mergePdfs } from "@/engines/merge";
 import { loadMupdf } from "@/engines/mupdf/load";
 import { inspectPdf } from "@/engines/mupdf/open";
 import { pickPages } from "@/engines/pick-pages";
+import type { PythonTask } from "@/engines/pymupdf/load";
 import { loadQpdf } from "@/engines/qpdf/load";
 import { inspectForRepair, repairPdf } from "@/engines/repair";
 import type { PdfBytes } from "@/engines/source";
@@ -19,7 +20,7 @@ const report = (stage: JobStage) => (percent: number) => send({ type: "progress"
 const sourceOf = ({ file, password }: JobInput) => ({ data: file, password });
 const newPdf = (bytes: PdfBytes, pages: number): NewPdf => ({ file: new Blob([bytes], { type: "application/pdf" }), pages });
 
-type PdfRequest = Exclude<WorkerRequest, { operation: PhotoOperation }>;
+type PdfRequest = Exclude<WorkerRequest, { operation: PhotoOperation | PythonTask }>;
 
 async function run(request: PdfRequest): Promise<Operations[Operation]["result"]> {
   if (request.operation === "zip") return { file: await packZip(request.files, report("packing")) };
@@ -27,7 +28,9 @@ async function run(request: PdfRequest): Promise<Operations[Operation]["result"]
   const mupdf = await loadMupdf(request.mupdf);
   switch (request.operation) {
     case "inspect":
-      return (request.damagedWelcome ? inspectForRepair : inspectPdf)(mupdf, blobSource(request.input.file), request.input.password);
+      return request.damagedWelcome
+        ? inspectForRepair(mupdf, blobSource(request.input.file), request.input.password)
+        : inspectPdf(mupdf, blobSource(request.input.file), request.input.password, request.findScans);
     case "merge": {
       const { bytes, pages, bookmarksLost } = await mergePdfs(mupdf, loadQpdf, request.inputs.map(sourceOf), (stage, percent) =>
         report(stage)(percent),

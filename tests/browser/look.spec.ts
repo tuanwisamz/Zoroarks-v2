@@ -68,8 +68,8 @@ test("opens in light mode, and remembers dark mode without flashing", async ({ p
 test("shows all 18 tools, and opens only the finished ones", async ({ page }) => {
   await openPage(page, "/");
   await expect(page.locator("main").getByRole("listitem")).toHaveCount(18);
-  await expect(page.locator("main").getByRole("link")).toHaveCount(11);
-  await expect(page.getByText("Not ready yet")).toHaveCount(7);
+  await expect(page.locator("main").getByRole("link")).toHaveCount(15);
+  await expect(page.getByText("Not ready yet")).toHaveCount(3);
   for (const width of [1280, 960, 700]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await scrollsSideways(page)).toBe(false);

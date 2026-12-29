@@ -22,7 +22,7 @@ const stageWords: Record<JobStage, string> = {
 
 const Facts = ({ pages, measure, size, sizeBefore }: OutputFacts) => (
   <p className={styles.facts}>
-    {pages === undefined ? measure : plural(pages, "page")}, {formatSize(size)}
+    {[pages === undefined ? measure : plural(pages, "page"), formatSize(size)].filter(Boolean).join(", ")}
     {sizeBefore !== undefined && `, ${Math.round(100 * (1 - size / sizeBefore))}% smaller than ${formatSize(sizeBefore)}`}
   </p>
 );

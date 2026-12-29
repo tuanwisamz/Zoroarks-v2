@@ -11,11 +11,15 @@ export type FileState =
   /** Waits for the user, because it may be too large for the browser. */
   | { status: "large" }
   | { status: "locked"; wrong: boolean; checking: boolean }
+  /** Waits for the user, because there is no text to work with. */
+  | { status: "scan"; pages: number; repaired: boolean }
   | {
       status: "ready";
       /** Zero for photos, and for damaged files whose pages are not known yet. */
       pages: number;
       repaired: boolean;
+      /** Some pages are only pictures. Known in tools that work with text. */
+      someScans?: boolean;
       /** Shown in place of the number of pages. */
       label?: string;
     }
@@ -92,9 +96,10 @@ export function useFileList({ one = false, kind = "pdf" }: { one?: boolean; kind
     const job = check(kind, file, password);
     checks.current.set(id, job.cancel);
     job.result
-      .then(({ locked, ...facts }) => {
+      .then(({ locked, scanned, ...facts }) => {
         if (locked) change({ type: "state", id, state: { status: "locked", wrong: false, checking: false } });
-        else change({ type: "state", id, state: { status: "ready", ...facts }, password });
+        else if (scanned === "all") change({ type: "state", id, state: { status: "scan", pages: facts.pages, repaired: facts.repaired }, password });
+        else change({ type: "state", id, state: { status: "ready", ...facts, someScans: scanned === "some" }, password });
       })
       .catch((error: unknown) => {
         const { code } = toJobError(error);
@@ -157,6 +162,10 @@ export function useFileList({ one = false, kind = "pdf" }: { one?: boolean; kind
       },
       [startCheck],
     ),
+    /** Goes on with a scan, after the user was told what will come out. */
+    acceptScan: useCallback(({ id, state }: FileItem) => {
+      if (state.status === "scan") change({ type: "state", id, state: { ...state, status: "ready" } });
+    }, []),
     move: useCallback((id: string, to: number) => change({ type: "move", id, to }), []),
     remove,
     fail: useCallback((id: string, code: ProblemCode) => change({ type: "state", id, state: { status: "failed", code } }), []),

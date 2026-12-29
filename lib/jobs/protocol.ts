@@ -5,6 +5,8 @@ import type { PageEdit } from "@/engines/mupdf/edit-pages";
 import type { PdfFacts } from "@/engines/mupdf/open";
 import type { NewPhoto, PhotoChoices } from "@/engines/photos/convert";
 import type { PhotoKind } from "@/engines/photos/kinds";
+import type { PythonFacts, PythonSource } from "@/engines/pymupdf/convert";
+import type { PythonTask } from "@/engines/pymupdf/load";
 
 export interface JobInput {
   file: Blob;
@@ -16,10 +18,15 @@ export interface NewPdf {
   pages: number;
 }
 
+type NewFrom<Task extends PythonTask> = { file: Blob } & PythonFacts[Task];
+
 /** What the page can ask a worker to do. */
 export interface Operations {
-  /** With "damagedWelcome", a file that cannot be read is no problem, because it is about to be repaired. */
-  inspect: { request: { input: JobInput; damagedWelcome?: boolean }; result: PdfFacts };
+  /**
+   * With "damagedWelcome", a file that cannot be read is no problem, because it is about to be repaired.
+   * With "findScans", it also looks for pages that are only pictures.
+   */
+  inspect: { request: { input: JobInput; damagedWelcome?: boolean; findScans?: boolean }; result: PdfFacts };
   merge: { request: { inputs: JobInput[] }; result: NewPdf & { bookmarksLost: boolean } };
   /** Makes one new PDF from each group of page positions. Used by remove, extract, reorder and split. */
   pick: { request: { input: JobInput; groups: number[][] }; result: { files: NewPdf[] } };
@@ -27,6 +34,10 @@ export interface Operations {
   edit: { request: { input: JobInput; edit: PageEdit }; result: NewPdf };
   compress: { request: { input: JobInput; level: CompressLevel }; result: NewPdf };
   repair: { request: { input: JobInput }; result: NewPdf & { damaged: boolean; emptyPages: number } };
+  "to-word": { request: { input: JobInput }; result: NewFrom<"to-word"> };
+  "to-powerpoint": { request: { input: JobInput }; result: NewFrom<"to-powerpoint"> };
+  "to-excel": { request: { input: JobInput } & Pick<PythonSource, "oneSheet">; result: NewFrom<"to-excel"> };
+  "to-markdown": { request: { input: JobInput }; result: NewFrom<"to-markdown"> };
   "inspect-photo": { request: { file: Blob }; result: { kind: PhotoKind } };
   photo: { request: { file: Blob; choices: PhotoChoices }; result: NewPhoto };
   zip: { request: { files: { name: string; file: Blob }[] }; result: { file: Blob } };
@@ -38,7 +49,7 @@ export type Job = {
   [Name in Operation]: { operation: Name } & Operations[Name]["request"];
 }[Operation];
 
-/** Done by workers/photo.worker.ts. Every other job is done by workers/pdf.worker.ts. */
+/** Done by workers/photo.worker.ts. Python jobs are done by workers/python.worker.ts, and all others by workers/pdf.worker.ts. */
 export type PhotoOperation = "inspect-photo" | "photo";
 
 export type JobStage = "waiting" | "loading" | "working" | "writing" | "packing" | MergeStage;

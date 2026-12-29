@@ -24,7 +24,7 @@ export const problems: Record<ProblemCode, ProblemText> = {
     next: "Close other tabs and try again, or use fewer or smaller files.",
   },
   "incomplete-result": {
-    cause: "The finished file was missing pages, so it was not kept.",
+    cause: "The finished file was not complete, so it was not kept.",
     next: "Try again. If it happens again, one of the files may be damaged.",
   },
   "not-smaller": {
@@ -42,6 +42,15 @@ export const problems: Record<ProblemCode, ProblemText> = {
   "damaged-photo": { cause: "This photo is damaged and cannot be read.", next: "Remove it, or get a new copy of the photo." },
   "incomplete-photo": { cause: "The finished photo could not be opened, so it was not kept.", next: "Try again, or choose the other file type." },
   "no-heic": { cause: "HEIC photos are not supported in this copy of Zoroarks.", next: "Remove it. Other photos still work." },
+  scan: {
+    cause: "This PDF is a scan. It holds pictures of pages, but no real text.",
+    next: "Remove it, or use the original document. This tool cannot read words in pictures.",
+  },
+  "no-text": { cause: "No text was found in this PDF.", next: "Remove it, or choose a PDF with text in it." },
+  "no-tables": {
+    cause: "No tables were found in this PDF.",
+    next: "Remove it, or choose a PDF with a table. To get the text itself, use PDF to Word.",
+  },
   "engine-load": { cause: "The tools could not start.", next: "Reload this page and try again." },
   "engine-failed": { cause: "Something went wrong while working on the files.", next: "Try again, or remove the last file you added." },
   cancelled: { cause: "You cancelled this.", next: "Start again when you are ready." },

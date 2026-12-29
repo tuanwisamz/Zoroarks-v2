@@ -160,3 +160,108 @@ export function taggedPdf({ pages, label }: { pages: number; label: string }) {
   pdf.set(root, `<< /Type /Catalog /Pages ${tree} 0 R /Lang (en) /MarkInfo << /Marked true >> /StructTreeRoot ${tags} 0 R >>`);
   return pdf.finish(root);
 }
+
+const textAt = (font: string, size: number, x: number, y: number, words: string) => `BT /${font} ${size} Tf ${x} ${y} Td (${words}) Tj ET`;
+
+/**
+ * Page 1: a title, a heading, a paragraph with bold words, a link and a highlight, a list, and a table with lines.
+ * Page 2: a heading and one sentence. Both pages end with the page number.
+ */
+export function reportPdf() {
+  const pdf = new PdfWriter();
+  const root = pdf.reserve();
+  const tree = pdf.reserve();
+  const pages = [pdf.reserve(), pdf.reserve()] as const;
+  const normal = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
+  const bold = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
+  const link = pdf.add("<< /Type /Annot /Subtype /Link /Rect [72 616 134 630] /Border [0 0 0] /A << /S /URI /URI (https://example.com/) >> >>");
+  const highlight = pdf.add(
+    "<< /Type /Annot /Subtype /Highlight /Rect [156 631 240 644] /QuadPoints [156 644 240 644 156 631 240 631] /C [1 1 0] /F 4 >>",
+  );
+  const columns = [72, 192, 292, 392];
+  const rows = [
+    ["Region", "Units", "Sales", "Change"],
+    ["North", "12", "1,200.50", "+12.5%"],
+    ["South", "7", "980.00", "-3.2%"],
+  ];
+  const table = [
+    "0.5 w",
+    ...[500, 480, 460, 440].map((y) => `72 ${y} m 492 ${y} l S`),
+    ...[...columns, 492].map((x) => `${x} 440 m ${x} 500 l S`),
+    ...rows.flatMap((row, index) => row.map((words, column) => textAt(index === 0 ? "B" : "N", 11, columns[column]! + 5, 486 - 20 * index, words))),
+  ];
+  const contents = [
+    [
+      textAt("B", 24, 72, 700, "Quarterly report"),
+      textAt("B", 16, 72, 664, "Summary"),
+      textAt("N", 11, 72, 634, "Sales grew in "),
+      textAt("B", 11, 142, 634, "every region"),
+      textAt("N", 11, 212, 634, "of the country during this quarter. Read more on our"),
+      textAt("N", 11, 72, 620, "own website if you want to know the numbers of last year."),
+      textAt("N", 11, 90, 596, "\\225"),
+      textAt("N", 11, 108, 596, "First point about the north"),
+      textAt("N", 11, 90, 582, "\\225"),
+      textAt("N", 11, 108, 582, "Second point about the south"),
+      textAt("B", 16, 72, 530, "Figures"),
+      ...table,
+      textAt("N", 9, 300, 40, "1"),
+    ],
+    [textAt("B", 16, 72, 700, "Outlook"), textAt("N", 11, 72, 670, "The next quarter looks calm."), textAt("N", 9, 300, 40, "2")],
+  ];
+  pages.forEach((page, index) => {
+    const content = pdf.stream(contents[index]!.join("\n"));
+    pdf.set(
+      page,
+      `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /N ${normal} 0 R /B ${bold} 0 R >> >> /Contents ${content} 0 R ` +
+        `/Annots [${index === 0 ? `${link} 0 R ${highlight} 0 R` : ""}] >>`,
+    );
+  });
+  pdf.set(tree, `<< /Type /Pages /Count 2 /Kids [${pages.map((page) => `${page} 0 R`).join(" ")}] >>`);
+  pdf.set(root, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
+  return pdf.finish(root);
+}
+
+/** A page like a scientific paper: a wide title and introduction above two columns of text. */
+export function columnsPdf() {
+  const pdf = new PdfWriter();
+  const root = pdf.reserve();
+  const tree = pdf.reserve();
+  const normal = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const bold = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>");
+  const column = (x: number, name: string) =>
+    Array.from({ length: 24 }, (_, line) => textAt("N", 10, x, 600 - 13 * line, `${name} column line ${line + 1} has some more words`));
+  const content = pdf.stream(
+    [
+      textAt("B", 22, 72, 700, "A paper about rivers"),
+      textAt("N", 10, 72, 660, "This introduction is as wide as the whole page, so it stands above both of the columns, and it"),
+      textAt("N", 10, 72, 647, "goes on for a second line before the columns start."),
+      ...column(72, "Left"),
+      ...column(320, "Right"),
+    ].join("\n"),
+  );
+  const page = pdf.add(
+    `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /N ${normal} 0 R /B ${bold} 0 R >> >> /Contents ${content} 0 R >>`,
+  );
+  pdf.set(tree, `<< /Type /Pages /Count 1 /Kids [${page} 0 R] >>`);
+  pdf.set(root, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
+  return pdf.finish(root);
+}
+
+/** Pages filled by a small gray picture, as a scanner makes them. "hidden" is text that a scanner program put invisibly on every page. */
+export function scanPdf({ pages, hidden, textPage }: { pages: number; hidden?: string; textPage?: string }) {
+  const pdf = new PdfWriter();
+  const root = pdf.reserve();
+  const tree = pdf.reserve();
+  const font = pdf.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  const picture = pdf.stream("80C0A0E0>", "/Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /ASCIIHexDecode");
+  const contents = Array.from({ length: pages }, () => `q 612 0 0 792 0 0 cm /P Do Q${hidden ? ` BT 3 Tr /F1 12 Tf 72 700 Td (${hidden}) Tj ET` : ""}`);
+  if (textPage) contents.push(`BT /F1 12 Tf 72 700 Td (${textPage}) Tj ET`);
+  const kids = contents.map((words) =>
+    pdf.add(
+      `<< /Type /Page /Parent ${tree} 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 ${font} 0 R >> /XObject << /P ${picture} 0 R >> >> /Contents ${pdf.stream(words)} 0 R >>`,
+    ),
+  );
+  pdf.set(tree, `<< /Type /Pages /Count ${kids.length} /Kids [${kids.map((kid) => `${kid} 0 R`).join(" ")}] >>`);
+  pdf.set(root, `<< /Type /Catalog /Pages ${tree} 0 R >>`);
+  return pdf.finish(root);
+}

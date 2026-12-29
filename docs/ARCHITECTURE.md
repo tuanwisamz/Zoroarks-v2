@@ -10,10 +10,10 @@ A web app that converts and organizes documents and images inside the browser. I
 |---|---|---|
 | Organize, page numbers, repair, compress | High | Very large files |
 | Images | High | New cameras may need a newer LibRaw |
-| PDF to Word, PowerPoint, Excel, Markdown | Medium | Quality on complex layouts. Word and Markdown passed an early test |
+| PDF to Word, PowerPoint, Excel, Markdown | High for most files | Complex layouts and tables without lines |
 | Word, PowerPoint, Excel to PDF | High for simple files | Size, memory and missing fonts |
 
-This is based on research from December 2026. **Only the tools of Phases 1 and 2 have been built and tested so far.** See [Merge](#merge-test-results), [Page tools](#page-tools-test-results), [Compress and repair](#compress-and-repair-test-results) and [Photos](#photos-test-results) for the results. The engines for Phases 3 and 4 passed an [early test](#phase-3-and-4-engines-early-test-results).
+This is based on research from December 2026. **The tools of Phases 1 to 3 have been built and tested so far.** See [Merge](#merge-test-results), [Page tools](#page-tools-test-results), [Compress and repair](#compress-and-repair-test-results), [Photos](#photos-test-results) and [PDF to Office and Markdown](#pdf-to-office-and-markdown-test-results) for the results. The engine for Phase 4 passed an [early test](#office-to-pdf-early-test-results).
 
 ## Goals
 
@@ -71,13 +71,15 @@ Sizes are before compression.
 | Read CR3 and RAW | LibRaw | `libraw-wasm` | 1.5 MB | LGPL-2.1 (chosen over CDDL-1.0), wrapper ISC |
 | Read and write PNG and JPG | The browser itself | none | 0 | |
 | Pack several results into a ZIP | JSZip | `jszip` | under 1 MB | MIT |
-| PDF to Word | PyMuPDF + pdf2docx on Pyodide | `@bentopdf/pymupdf-wasm` | 52 MB | AGPL-3.0 |
-| PDF to PowerPoint | PyMuPDF + python-pptx (our own code) | same, plus python-pptx | same | AGPL-3.0 / MIT |
-| PDF to Excel | PyMuPDF table finder + openpyxl | same, plus openpyxl | same | AGPL-3.0 / MIT |
-| PDF to Markdown | PyMuPDF + PyMuPDF4LLM | same, plus pymupdf4llm | same | AGPL-3.0 |
+| PDF to Word, PowerPoint, Excel, Markdown | PyMuPDF reads the PDF, on Pyodide. Our own code in `engines/pymupdf/python/` does the rest | `@bentopdf/pymupdf-wasm` | 31 MB | PyMuPDF AGPL-3.0, Pyodide MPL-2.0, Python PSF |
+| Write Word files | python-docx, lxml, typing_extensions | same | in the 31 MB | MIT, BSD-3-Clause, PSF |
+| Write PowerPoint files | python-pptx | none, see below | 0.5 MB | MIT |
+| Write Excel files | openpyxl, et_xmlfile | none, see below | 0.3 MB | MIT |
 | Word, PowerPoint, Excel to PDF | LibreOffice | `@matbee/libreoffice-converter` | 236 MB | MPL-2.0 |
 
 Pyodide runs Python inside the browser. Users do not install Python or LibreOffice.
+
+python-pptx, openpyxl and et_xmlfile are in no npm package. `scripts/python-wheels.mjs` downloads them once from the official Python package index during `npm install`, and checks that each file is exactly the expected one. They are kept in `node_modules/.cache/zoroarks`. The app itself downloads nothing.
 
 ## How one job runs
 
@@ -122,9 +124,9 @@ Cancelling a job closes its worker straight away.
 app/              pages, one per tool
 components/       shared interface parts
 lib/              job queue, file checks, page previews, saving
-workers/          Web Workers: pdf.worker.ts and photo.worker.ts run one job, preview.worker.ts draws pages
-engines/          one small module per engine, plus the work that combines them
-scripts/          engine copying, the LibRaw change, and starting Next.js on this computer only
+workers/          Web Workers: pdf.worker.ts, photo.worker.ts and python.worker.ts run one job, preview.worker.ts draws pages
+engines/          one small module per engine, plus the work that combines them. engines/pymupdf/python/ holds our Python code
+scripts/          engine copying, the Python packages, the LibRaw change, and starting Next.js on this computer only
 licenses/         license texts that an engine's package leaves out
 public/engines/   engine files copied during setup, not in Git
 tests/            quality checks
@@ -151,10 +153,9 @@ This is a plain summary, not legal advice.
 | Office files that use fonts the engine lacks will look different | Include free look-alike fonts, and tell users |
 | Large files can run out of memory | Warn early, one job at a time, show a clear message |
 | The LibreOffice, PyMuPDF and qpdf packages are run by small teams | Lock the versions, and keep each engine replaceable |
-| The browser build of PyMuPDF is older than the normal one, and its makers call browser support experimental | Test table finding and Markdown before building their screens |
+| The browser build of PyMuPDF is older than the normal one, and its makers call browser support experimental | The unit tests start the same files as the app, so an update that breaks something shows up |
 | Firefox says the engines use an older WebAssembly feature for handling errors, which it may drop one day | Update the engines when their makers release new builds |
-| pdf2docx is no longer maintained by its owner | Lock the version and fix bugs in our own copy |
-| Complex PDF layouts will not convert perfectly | Test on real files and tell users when a page is difficult |
+| Complex PDF layouts will not convert perfectly | A page that cannot become normal text keeps its look with text boxes, and the user is told which pages |
 | Saving through the browser drops hidden photo data and color profiles | Solved: our own code reads both and puts them into the new file |
 | LibRaw's script runs text as code, which the security policy blocks | `scripts/patch-libraw.mjs` changes two places while copying, and stops if a new version differs |
 | A new camera may be unknown to LibRaw | Update `libraw-wasm`. Until then the photo gets a clear message |
@@ -256,27 +257,76 @@ Tested in December 2026 in Chromium and Firefox with free sample photos: 11 RAW 
 
 60 photos, 40% of them HEIC and 60% RAW, took 58 seconds in Chromium. After 20 jobs in a row, the page used no more memory than after 5.
 
-## Phase 3 and 4 engines: early test results
+## PDF to Office and Markdown: test results
 
-Tested in December 2026 in Chromium, Edge and Firefox, **outside the app**. The tools themselves are not built yet. Only seven files were used: one Word, one PowerPoint and one Excel file going to PDF, and three PDFs going to Word. The results were opened in Microsoft Word, and the new PDFs were compared with the ones Microsoft Office makes.
+Tested in December 2026 with 12 real PDFs (reports, scientific papers in two columns, tax forms, wide tables, coursework, slides) and with generated ones. The results were opened in Microsoft Word, PowerPoint and Excel, and compared with the PDFs by eye. The browser tests run in Chromium, Edge and Firefox. **Not opened in LibreOffice yet**, because it is not installed on the test computer.
 
-| | PDF to Word | Office to PDF |
-|---|---|---|
-| Verdict | **Yes, with limits** | **Yes, with limits** |
-| Start | 3 to 5 seconds | 1 to 2 seconds |
-| Start and one file | 4 to 8 seconds | 2 to 4 seconds |
-| Most memory used (Edge) | 1.1 GB | 1.9 GB |
-| Works with the app's security policy | Yes, unchanged | Only after changing two places in `soffice.js` |
+**We write our own Word and Markdown files.** The plan was to use pdf2docx and PyMuPDF4LLM. Both were tried first:
+
+- pdf2docx lost text and table columns, added pages, and needed up to 20 times as long, even after repairs. It also needs OpenCV and NumPy, another 23 MB.
+- PyMuPDF4LLM crossed out shaded table rows and mixed headings into tables.
+
+`layout.py` now reads a page into headings, paragraphs, columns, lists, tables and pictures. `to_word.py` and `to_markdown.py` write that down. `tables.py` finds tables, for Excel too.
 
 **PDF to Word**
 
-- Text can be edited, a simple table stays a real table, and the page count and layout stay the same.
-- Bullets turned into empty boxes, and a line under the title was lost. Fix the bullets when building the tool.
-- Headings look right, but Word sees them as normal text.
-- A scan becomes a Word file with only pictures.
-- Markdown works too, but in the test table one shaded row was crossed out, and the heading above it became part of the table.
+- In every test file, each page of the PDF became exactly one page in Word.
+- Headings appear in Word's navigation pane. Links, highlighted text, columns and table borders are kept.
+- Charts, drawings and formulas become pictures.
+- **A page that is too complex** for normal text keeps its look: its text goes into boxes at a fixed place, above a picture of the artwork. This happened on 28 of the 134 pages in the test files, mostly tax forms and pages full of charts.
+- A page whose letters have no meaning in the PDF becomes a picture.
 
-**Office to PDF**
+**PDF to PowerPoint**
+
+- Text, pictures and simple shapes can be edited. Artwork that is too complex becomes one picture behind the text.
+- All slides of a file share one size. Pages of another size are made larger or smaller to fit.
+
+**PDF to Excel**
+
+- Tables with and without lines are found. A table that goes on over several pages becomes one sheet.
+- Numbers, percentages and amounts of money become real values. Dates stay text, because 12/10 can mean October or December. So do codes such as 007.
+
+**PDF to Markdown**
+
+- Page numbers and lines that repeat on every page are left out, and so are pictures.
+
+**Scans**
+
+- The app looks for scans before the work starts. Word and PowerPoint ask first, because they can only show pictures. Excel and Markdown refuse a scan.
+- If a scanner program already read the page and put invisible words behind it, Word, Excel and Markdown use those words. The user is told to check them.
+
+**Not tested:** text from right to left, Chinese, Japanese or Korean text, and text written from top to bottom.
+
+### Measured limits
+
+On a laptop with 16 GB of memory. The first three jobs were measured with both browsers working at the same time, the others with one browser at a time:
+
+| Job | Chromium | Firefox |
+|---|---|---|
+| 575 mixed pages, 24 MB, to PowerPoint | 4 minutes, 0.9 GB | 5 minutes, 0.9 GB |
+| 575 mixed pages, 24 MB, to Excel | 56 seconds, 0.6 GB | 71 seconds, 0.6 GB |
+| 575 mixed pages, 24 MB, to Markdown | 2 minutes, 0.6 GB | 3 minutes, 1.1 GB |
+| 575 mixed pages, 24 MB, to Word | 9 minutes, 0.9 GB (slow laptop, see below) | 11 minutes, 0.7 GB (slow laptop, see below) |
+| 95 large photos, 395 MB, to Word | 108 seconds, 1.7 GB | 112 seconds, 2.1 GB |
+| 95 large photos, 395 MB, to PowerPoint | 66 seconds, 1.7 GB | 70 seconds, 2.1 GB |
+
+- A small file takes 4 to 6 seconds, mostly to start Python. A page then takes about half a second.
+- **A hot laptop slows itself down.** The Word times above were measured in that state, when the Excel job took 128 instead of 56 seconds. Expect about half on a cool one.
+- After 12 files in a row, the browser used no more memory than after the first few.
+- Before the memory was reduced, two browsers with the 395 MB file crashed when they worked at the same time. On a computer with less memory, one may be enough. Close other programs for files this large.
+- **MuPDF unpacks every picture to find its number.** `placed_pictures` in `pictures.py` avoids that for large ones.
+
+## Office to PDF: early test results
+
+Tested in December 2026 in Chromium, Edge and Firefox, **outside the app**. The tools themselves are not built yet. Only three files were used: one Word, one PowerPoint and one Excel file. The new PDFs were compared with the ones Microsoft Office makes.
+
+| | |
+|---|---|
+| Verdict | **Yes, with limits** |
+| Start | 1 to 2 seconds |
+| Start and one file | 2 to 4 seconds |
+| Most memory used (Edge) | 1.9 GB |
+| Works with the app's security policy | Only after changing two places in `soffice.js` |
 
 - The Word file came out almost the same as from Microsoft Word. The slides kept their layout.
 - Missing fonts are the main difference. Lato was replaced and lost its bold, and so did bold Calibri. The Excel file took 6 pages instead of 5. Add free fonts such as Carlito Bold and Lato.
@@ -284,14 +334,14 @@ Tested in December 2026 in Chromium, Edge and Firefox, **outside the app**. The 
 - The package's own `destroy()` hangs, so end the worker instead.
 - `soffice.js` runs text as code in two places, as LibRaw does. Change them while copying, as `scripts/patch-libraw.mjs` does.
 
-**Not tested:** complex PDFs with columns or merged table cells, locked Office files, macros, wide sheets, very large files, and PDF to PowerPoint and Excel.
+**Not tested:** locked Office files, macros, wide sheets and very large files.
 
 ## Test these first
 
 Each is a small experiment, best done before building the screens that depend on it.
 
-1. PDF to PowerPoint and PDF to Excel, with our own code
-2. PDF to Word on PDFs with columns and difficult tables
+1. Office to PDF with wide sheets, locked files and very large files
+2. Which free fonts come closest to Calibri, Cambria and Lato
 
 ## Sources
 
@@ -303,4 +353,6 @@ Each is a small experiment, best done before building the screens that depend on
 - libheif-js: https://www.npmjs.com/package/libheif-js
 - libraw-wasm: https://github.com/ybouane/libraw-wasm
 - Next.js static export limits: https://nextjs.org/docs/app/guides/static-exports
-- pdf2docx status: https://github.com/ArtifexSoftware/pdf2docx
+- python-docx: https://github.com/python-openxml/python-docx
+- python-pptx: https://github.com/scanny/python-pptx
+- openpyxl: https://foss.heptapod.net/openpyxl/openpyxl

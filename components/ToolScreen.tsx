@@ -20,6 +20,8 @@ interface ToolScreenProps {
   description: string;
   /** What the tool takes and makes. PDFs, unless it says otherwise. */
   kind?: FileKind;
+  /** What comes out, such as "Word document". Leave it out when it is the same as what goes in. */
+  makes?: string;
   files: FileList;
   run: ToolRun;
   /** The list of files. Leave it out for a tool that opens one PDF at a time. */
@@ -41,7 +43,7 @@ interface ToolScreenProps {
 }
 
 /** Everything the tools have in common: adding files, the options panel, progress, results and focus. */
-export function ToolScreen({ title, description, kind = fileKinds.pdf, files, run, list, children, afterRun, options, start, zipName = "pdfs.zip" }: ToolScreenProps) {
+export function ToolScreen({ title, description, kind = fileKinds.pdf, makes = kind.noun, files, run, list, children, afterRun, options, start, zipName = "pdfs.zip" }: ToolScreenProps) {
   const { items } = files;
   const { step } = run;
   const editing = step.name === "editing";
@@ -109,7 +111,7 @@ export function ToolScreen({ title, description, kind = fileKinds.pdf, files, ru
             </DropArea>
           ) : (
             <div className={styles.column}>
-              <RunPanel run={run} noun={kind.noun} />
+              <RunPanel run={run} noun={makes} />
               {afterRun}
             </div>
           )

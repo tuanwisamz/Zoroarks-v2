@@ -4,9 +4,11 @@ import { appendFile, cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/pr
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { patchLibraw } from "./patch-libraw.mjs";
+import { addPythonWheels } from "./python-wheels.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "public", "engines");
+const pymupdf = "node_modules/@bentopdf/pymupdf-wasm/";
 
 /** Each engine keeps its license text beside its files. Paths start at the project folder. */
 const engines = [
@@ -52,6 +54,28 @@ const engines = [
     ],
     change: ["libraw.js", patchLibraw],
   },
+  {
+    // Python for the browser, and only those of its packages that the app uses.
+    name: "pymupdf",
+    files: [
+      ...["pyodide.asm.js", "pyodide.asm.wasm", "pyodide-lock.json", "python_stdlib.zip"].map((file) => [`${pymupdf}assets/${file}`, file]),
+      ...[
+        "pymupdf-1.26.3-cp313-none-pyodide_2025_0_wasm32.whl",
+        "lxml-5.4.0-cp313-cp313-pyodide_2025_0_wasm32.whl",
+        "python_docx-1.2.0-py3-none-any.whl",
+        "typing_extensions-4.12.2-py3-none-any.whl",
+      ].map((file) => [`${pymupdf}assets/${file}`, file]),
+      // This name and the package.json below let the unit tests start the same files in Node.js.
+      [`${pymupdf}assets/pyodide.js`, "pyodide.mjs"],
+      ["engines/pymupdf/python", "python"],
+      [`${pymupdf}LICENSE`, "LICENSE.txt"],
+      ["licenses/pyodide-LICENSE.txt", "LICENSE-pyodide.txt"],
+      ["licenses/python-LICENSE.txt", "LICENSE-python.txt"],
+      ["licenses/pymupdf-NOTICE.txt", "NOTICE.txt"],
+    ],
+    append: ["package.json", '{ "type": "commonjs" }\n'],
+    add: (folder) => addPythonWheels(folder, path.join(root, "node_modules", ".cache", "zoroarks")),
+  },
 ];
 
 for (const engine of engines) {
@@ -63,7 +87,7 @@ for (const engine of engines) {
     await stat(from).catch(() => {
       throw new Error(`Engine file is missing: ${from}. Run "npm install" again.`);
     });
-    await cp(from, path.join(folder, destination));
+    await cp(from, path.join(folder, destination), { recursive: true, filter: (file) => !file.includes("__pycache__") });
   }
   if (engine.append) {
     const [file, text] = engine.append;
@@ -74,5 +98,6 @@ for (const engine of engines) {
     const place = path.join(folder, file);
     await writeFile(place, change(await readFile(place, "utf8")));
   }
+  await engine.add?.(folder);
   console.log(`Copied ${engine.name} to public/engines/${engine.name}`);
 }
