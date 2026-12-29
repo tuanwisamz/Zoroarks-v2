@@ -1,0 +1,8 @@
+Zoroarks uses LibRaw under the GNU Lesser General Public License, version 2.1. See LICENSE.txt.
+LibRaw source code: https://github.com/LibRaw/LibRaw
+
+The WebAssembly build comes from libraw-wasm 1.6.0, under the ISC License.
+Source code and build script: https://github.com/ybouane/LibRaw-Wasm
+
+libraw.js was changed by Zoroarks: two places that ran text as code now use ordinary
+functions. See scripts/patch-libraw.mjs in the source code of Zoroarks.

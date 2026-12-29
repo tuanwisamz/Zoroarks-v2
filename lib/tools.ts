@@ -11,7 +11,7 @@ export interface Tool {
 
 export const toolGroups: ToolGroup[] = ["Convert to PDF", "Convert from PDF", "Images", "Organize", "Optimize", "Edit"];
 
-/** All 19 tools, in the order of docs/FEATURES.md. */
+/** All 18 tools, in the order of docs/FEATURES.md. */
 export const tools = [
   { id: "word-to-pdf", name: "Word to PDF", description: "Turn DOC and DOCX files into PDFs", group: "Convert to PDF", ready: false },
   { id: "powerpoint-to-pdf", name: "PowerPoint to PDF", description: "One slide becomes one page", group: "Convert to PDF", ready: false },
@@ -20,7 +20,7 @@ export const tools = [
   { id: "pdf-to-powerpoint", name: "PDF to PowerPoint", description: "One page becomes one slide", group: "Convert from PDF", ready: false },
   { id: "pdf-to-excel", name: "PDF to Excel", description: "Take tables out of a PDF", group: "Convert from PDF", ready: false },
   { id: "pdf-to-markdown", name: "PDF to Markdown", description: "Keep headings, lists and tables", group: "Convert from PDF", ready: false },
-  { id: "image-converter", name: "Image converter", description: "Turn HEIC, CR3 and other photos into JPG or PNG", group: "Images", ready: false },
+  { id: "image-converter", name: "Image converter", description: "Turn HEIC, CR3 and other photos into JPG or PNG", group: "Images", ready: true },
   { id: "merge", name: "Merge", description: "Join several PDFs in your order", group: "Organize", ready: true },
   { id: "split", name: "Split", description: "Cut a PDF by page range", group: "Organize", ready: true },
   { id: "remove-pages", name: "Remove pages", description: "Delete the pages you choose", group: "Organize", ready: true },
@@ -28,9 +28,8 @@ export const tools = [
   { id: "reorder-pages", name: "Reorder pages", description: "Drag pages into a new order", group: "Organize", ready: true },
   { id: "rotate", name: "Rotate", description: "Turn some pages or the whole file", group: "Organize", ready: true },
   { id: "crop", name: "Crop", description: "Trim the margins", group: "Organize", ready: true },
-  { id: "compress", name: "Compress", description: "Make a PDF smaller", group: "Optimize", ready: false },
-  { id: "repair", name: "Repair", description: "Recover pages from a damaged PDF", group: "Optimize", ready: false },
-  { id: "ocr", name: "OCR", description: "Make scanned pages searchable, in English", group: "Optimize", ready: false },
+  { id: "compress", name: "Compress", description: "Make a PDF smaller", group: "Optimize", ready: true },
+  { id: "repair", name: "Repair", description: "Recover pages from a damaged PDF", group: "Optimize", ready: true },
   { id: "page-numbers", name: "Page numbers", description: "Choose the position, size and first number", group: "Edit", ready: true },
 ] as const satisfies readonly Tool[];
 

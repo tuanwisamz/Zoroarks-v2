@@ -1,5 +1,6 @@
 import { JobError } from "@/engines/errors";
 import { MUPDF_WASM_URL } from "@/engines/mupdf/load";
+import type { Operation } from "./protocol";
 import { JobQueue, type JobWorker } from "./queue";
 
 let engine: Promise<WebAssembly.Module> | undefined;
@@ -22,7 +23,7 @@ async function compileMupdf(onPercent: (percent: number) => void): Promise<WebAs
 }
 
 /** Downloads and compiles MuPDF once. Every worker then gets the same compiled copy. */
-export function loadEngine(onPercent: (percent: number) => void = () => {}) {
+export function loadMupdfOnce(onPercent: (percent: number) => void = () => {}) {
   engine ??= compileMupdf(onPercent).catch((error: unknown) => {
     // Forget the failure, so "Try again" really tries again.
     engine = undefined;
@@ -31,9 +32,16 @@ export function loadEngine(onPercent: (percent: number) => void = () => {}) {
   return engine;
 }
 
-/** The one queue that every PDF tool shares. */
-export const pdfQueue = new JobQueue({
-  loadEngine,
-  createWorker: () =>
-    new Worker(new URL("../../workers/pdf.worker.ts", import.meta.url), { type: "module", name: "pdf" }) as JobWorker,
+/** These jobs do not touch a PDF, so they do not wait for the PDF engine. */
+const withoutMupdf = new Set<Operation>(["inspect-photo", "photo", "zip"]);
+const isPhotoJob = (operation: Operation) => operation === "photo" || operation === "inspect-photo";
+
+/** The one queue that every tool shares, so only one heavy job runs at a time. */
+export const jobQueue = new JobQueue({
+  loadEngine: async (operation, onPercent) => (withoutMupdf.has(operation) ? undefined : loadMupdfOnce(onPercent)),
+  // The bundler finds the workers by these exact lines, so the address cannot be a variable.
+  createWorker: (operation) =>
+    (isPhotoJob(operation)
+      ? new Worker(new URL("../../workers/photo.worker.ts", import.meta.url), { type: "module", name: "photo" })
+      : new Worker(new URL("../../workers/pdf.worker.ts", import.meta.url), { type: "module", name: "pdf" })) as JobWorker,
 });

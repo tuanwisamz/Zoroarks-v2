@@ -22,7 +22,6 @@ const paths: Record<ToolId, string> = {
   crop: "M9 3v20h20M3 9h20v20",
   compress: "M5 16h22M16 3v9M12.500 8.500L16 12l3.500-3.500M16 29v-9M12.500 23.500L16 20l3.500 3.500",
   repair: `${page}M8 18l4-2 3 4 4-4 5 3`,
-  ocr: "M4 9V4h5M23 4h5v5M28 23v5h-5M9 28H4v-5M10 12h12M10 16h12M10 20h7",
   "page-numbers": `${page}M14 18l2.500-2v8M14 24h5`,
 };
 

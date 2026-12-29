@@ -79,6 +79,6 @@ it("packs files into a ZIP without losing one to a repeated name", async () => {
   expect(await zip.file("a (1).pdf")?.async("text")).toBe("two");
 });
 
-it("lists all 19 tools once", () => {
-  expect(new Set(tools.map(({ id }) => id)).size).toBe(19);
+it("lists all 18 tools once", () => {
+  expect(new Set(tools.map(({ id }) => id)).size).toBe(18);
 });

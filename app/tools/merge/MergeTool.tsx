@@ -9,8 +9,14 @@ import { resultName } from "@/lib/download/names";
 import { formatSize } from "@/lib/files/format";
 import { LARGE_TOTAL_BYTES } from "@/lib/files/limits";
 import { readyFiles, useFileList } from "@/lib/files/use-file-list";
-import { task, useToolRun } from "@/lib/jobs/use-tool-run";
+import { task, useToolRun, type Note } from "@/lib/jobs/use-tool-run";
 import styles from "./MergeTool.module.css";
+
+const bookmarksNote: Note = {
+  kind: "warning",
+  title: "Bookmarks could not be kept.",
+  text: "All pages are there, but the new file has no bookmarks.",
+};
 
 export function MergeTool() {
   const files = useFileList();
@@ -23,8 +29,7 @@ export function MergeTool() {
     const name = resultName(ready[0]?.file.name ?? "file.pdf", "merged");
     const inputs = ready.map(({ file, password }) => ({ file, password }));
     const merge = task({ id: "merge", name, fileIds: ready.map(({ id }) => id) }, { operation: "merge", inputs }, ({ file, pages, bookmarksLost }) => ({
-      files: [{ name, file, pages }],
-      bookmarksLost,
+      files: [{ name, file, pages, notes: bookmarksLost ? [bookmarksNote] : [] }],
     }));
     run.start(event, [merge], `Merging ${ready.length} PDFs.`);
   };

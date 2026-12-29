@@ -8,7 +8,7 @@ export default function HomePage() {
   return (
     <>
       <div className={styles.intro}>
-        <h1>Choose a PDF tool</h1>
+        <h1>Choose a tool</h1>
         <p>Your files stay on this computer.</p>
       </div>
       <HomeDrop />

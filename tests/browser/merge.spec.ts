@@ -2,17 +2,11 @@ import { open, rm, writeFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import { describePdf, lockPdf } from "../support/engines";
 import { plainPdf, richPdf } from "../support/make-pdf";
-import { addFiles, downloadBytes, dropFiles, openMerge, openPage, pdfFile, rowNames, rows } from "./helpers";
+import { addFiles, downloadBytes, dropFiles, openMerge, openPage, pdfFile, rowNames, rows, watchComplaints } from "./helpers";
 
 let complaints: string[] = [];
 test.beforeEach(({ page }) => {
-  complaints = [];
-  page.on("console", (message) => {
-    // Firefox adds notes of its own, such as one about older WebAssembly features in the engines.
-    const fromFirefox = message.text().startsWith("[JavaScript Warning:");
-    if (["warning", "error"].includes(message.type()) && !fromFirefox) complaints.push(message.text());
-  });
-  page.on("pageerror", (error) => complaints.push(error.message));
+  complaints = watchComplaints(page);
 });
 
 const one = pdfFile("one.pdf", plainPdf({ pages: 1, label: "One" }));
@@ -65,7 +59,7 @@ test("files added on the home page move into the tool that opens", async ({ page
 
   // They moved, so they must not come back in the next tool.
   await page.getByRole("link", { name: "Zoroarks" }).click();
-  await expect(page.getByRole("button", { name: "Choose PDF files" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choose files" })).toBeVisible();
   await page.getByRole("link", { name: "Merge" }).click();
   await expect(page.getByRole("heading", { name: "Merge PDFs" })).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
@@ -75,7 +69,7 @@ test("removing all files on the home page starts over", async ({ page }) => {
   await openPage(page, "/");
   await addFiles(page, [one, two]);
   await page.getByRole("button", { name: "Remove all" }).click();
-  await expect(page.getByRole("button", { name: "Choose PDF files" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Choose files" })).toBeFocused();
   await page.getByRole("link", { name: "Merge" }).click();
   await expect(page.getByRole("heading", { name: "Merge PDFs" })).toBeVisible();
   await expect(rows(page)).toHaveCount(0);

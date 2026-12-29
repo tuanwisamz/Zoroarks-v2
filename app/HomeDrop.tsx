@@ -5,6 +5,7 @@ import { Button } from "@/components/Button";
 import { DropArea } from "@/components/DropArea";
 import { FileName } from "@/components/FileName";
 import { plural } from "@/lib/files/format";
+import { fileKinds } from "@/lib/files/kinds";
 import { setWaitingFiles, waitingFiles } from "@/lib/files/waiting-files";
 import styles from "./HomeDrop.module.css";
 
@@ -27,7 +28,7 @@ export function HomeDrop() {
 
   return (
     <div ref={area} className={styles.home}>
-      <DropArea fileType="PDF" accept=".pdf,application/pdf" slim={files.length > 0} onFiles={(added) => change([...files, ...added])}>
+      <DropArea kind={fileKinds.any} slim={files.length > 0} onFiles={(added) => change([...files, ...added])}>
         {files.length > 0 && (
           <div className={styles.waiting}>
             <div className={styles.words}>

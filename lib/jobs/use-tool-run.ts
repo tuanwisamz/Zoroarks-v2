@@ -7,8 +7,8 @@ import type { FileList } from "@/lib/files/use-file-list";
 import { plural } from "@/lib/files/format";
 import { problems, worthRetrying } from "@/lib/messages";
 import { useUnloadWarning } from "@/lib/use-unload-warning";
-import { pdfQueue } from "./pdf-queue";
-import type { JobProgress, NewPdf, PdfJob, PdfOperation, PdfOperations } from "./protocol";
+import type { Job, JobProgress, Operation, Operations } from "./protocol";
+import { jobQueue } from "./shared-queue";
 
 /** One job of a tool. Most tools run one job for each file. */
 export interface Task {
@@ -21,37 +21,51 @@ export interface Task {
   run: (onProgress: (progress: JobProgress) => void) => { result: Promise<TaskResult>; cancel: () => void };
 }
 
-type NamedPdf = NewPdf & { name: string };
+/** Something the user should know about a finished file. */
+export interface Note {
+  kind: "info" | "warning";
+  title: string;
+  text?: string;
+}
+
+/** What is shown about a finished file, next to its size. */
+interface FileDetails {
+  name: string;
+  /** Pages of a PDF. */
+  pages?: number;
+  /** Width and height of a photo. */
+  measure?: string;
+  /** The size of the original, when the point is to make it smaller. */
+  sizeBefore?: number;
+  notes?: Note[];
+}
 
 interface TaskResult {
-  files: NamedPdf[];
-  bookmarksLost?: boolean;
+  files: (FileDetails & { file: Blob })[];
 }
 
 /** Joins a job with the way its result becomes named files. */
-export function task<Name extends PdfOperation>(
+export function task<Name extends Operation>(
   about: Omit<Task, "run">,
-  job: Extract<PdfJob, { operation: Name }>,
-  toResult: (result: PdfOperations[Name]["result"]) => TaskResult,
+  job: Extract<Job, { operation: Name }>,
+  toResult: (result: Operations[Name]["result"]) => TaskResult,
 ): Task {
   return {
     ...about,
     run(onProgress) {
-      const { result, cancel } = pdfQueue.run(job, onProgress);
+      const { result, cancel } = jobQueue.run(job, onProgress);
       return { result: result.then(toResult), cancel };
     },
   };
 }
 
-export interface OutputFacts {
-  name: string;
+export interface OutputFacts extends FileDetails {
   size: number;
-  pages: number;
 }
 
 export type TaskState =
   | { status: "working"; progress: JobProgress }
-  | { status: "done"; outputs: OutputFacts[]; bookmarksLost: boolean }
+  | { status: "done"; outputs: OutputFacts[] }
   | { status: "failed"; code: ProblemCode };
 
 export interface TaskView {
@@ -128,9 +142,9 @@ export function useToolRun(files: FileList) {
       const job = each.run((progress) => update(each.id, { status: "working", progress }));
       cancels.current.set(each.id, job.cancel);
       job.result
-        .then(({ files: made, bookmarksLost = false }) => {
+        .then(({ files: made }) => {
           outputs.current.set(each.id, made.map(({ name, file }) => ({ name, file })));
-          update(each.id, { status: "done", outputs: made.map(({ name, file, pages }) => ({ name, size: file.size, pages })), bookmarksLost });
+          update(each.id, { status: "done", outputs: made.map(({ file, ...details }) => ({ ...details, size: file.size })) });
         })
         .catch((error: unknown) => {
           const problem = toJobError(error);
@@ -169,7 +183,7 @@ export function useToolRun(files: FileList) {
     if (packing !== undefined) return;
     setPacking(0);
     setPackingProblem(undefined);
-    const job = pdfQueue.run({ operation: "zip", files: [...outputs.current.values()].flat() }, ({ stage, percent }) => {
+    const job = jobQueue.run({ operation: "zip", files: [...outputs.current.values()].flat() }, ({ stage, percent }) => {
       if (stage === "packing") setPacking(percent);
     });
     cancels.current.set("zip", job.cancel);

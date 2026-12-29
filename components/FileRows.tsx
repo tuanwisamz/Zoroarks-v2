@@ -197,7 +197,7 @@ function FileRow({ item, fixed, sortable, children }: { item: FileItem; fixed: b
       )}
       <FileName name={file.name} />
       <span className={styles.fact}>
-        {state.status === "ready" && plural(state.pages, "page")}
+        {state.status === "ready" && (state.label ?? plural(state.pages, "page"))}
         {state.status === "checking" && "Checking"}
       </span>
       <span className={styles.fact}>{formatSize(file.size)}</span>

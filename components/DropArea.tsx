@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import type { FileKind } from "@/lib/files/kinds";
 import { Button } from "./Button";
 import { Star } from "./Star";
 import styles from "./DropArea.module.css";
 
 interface DropAreaProps {
-  /** What the tool takes, such as "PDF". */
-  fileType: string;
-  /** File endings and types for the file picker. */
-  accept: string;
+  /** What the tool takes. */
+  kind: FileKind;
   /** With files, the area shrinks to a slim bar above them. */
   slim: boolean;
   /** For tools that open one PDF at a time: what the slim bar shows, in place of "Drop more files". */
@@ -21,7 +20,7 @@ interface DropAreaProps {
 const holdsFiles = (event: { dataTransfer: DataTransfer | null }) => event.dataTransfer?.types.includes("Files") ?? false;
 
 /** Takes files by dropping or choosing: large and centered while empty, a slim bar once there are files. */
-export function DropArea({ fileType, accept, slim, opened, onFiles, children }: DropAreaProps) {
+export function DropArea({ kind, slim, opened, onFiles, children }: DropAreaProps) {
   const picker = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   // Moving between child elements fires "leave" and "enter" again, so count them.
@@ -63,7 +62,7 @@ export function DropArea({ fileType, accept, slim, opened, onFiles, children }: 
         ref={picker}
         type="file"
         multiple={!opened}
-        accept={accept}
+        accept={kind.accept}
         hidden
         data-testid="file-picker"
         onChange={(event) => {
@@ -75,7 +74,7 @@ export function DropArea({ fileType, accept, slim, opened, onFiles, children }: 
       />
       <div className={slim ? styles.bar : styles.empty} data-over={over}>
         {/* The button keeps its place in this list, so it also keeps the keyboard focus when files arrive. */}
-        {!slim ? <Star reaching={over} /> : (opened ?? <p>Drop more {fileType} files here</p>)}
+        {!slim ? <Star reaching={over} /> : (opened ?? <p>{kind.dropMore}</p>)}
         <Button
           look={slim ? "secondary" : "main"}
           size={slim ? "normal" : "large"}
@@ -83,7 +82,7 @@ export function DropArea({ fileType, accept, slim, opened, onFiles, children }: 
           onClick={() => picker.current?.click()}
           data-add-files
         >
-          {!slim ? `Choose ${fileType} files` : opened ? "Open another PDF" : "Add files"}
+          {!slim ? kind.choose : opened ? "Open another PDF" : "Add files"}
         </Button>
         {!slim && <p className={styles.or}>or drop them here</p>}
       </div>

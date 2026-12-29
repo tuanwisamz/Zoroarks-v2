@@ -29,6 +29,31 @@ export function Choice<Value extends string>({ label, options, value, onChange, 
   );
 }
 
+interface CheckFieldProps {
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  help?: ReactNode;
+}
+
+/** One thing to switch on or off. */
+export function CheckField({ label, checked, onChange, help }: CheckFieldProps) {
+  const id = useId();
+  return (
+    <div className={styles.check}>
+      <label className={styles.choice}>
+        <input type="checkbox" checked={checked} aria-describedby={help ? id : undefined} onChange={(event) => onChange(event.target.checked)} />
+        {label}
+      </label>
+      {help && (
+        <p id={id} className={styles.help}>
+          {help}
+        </p>
+      )}
+    </div>
+  );
+}
+
 interface TextFieldProps {
   label: string;
   value: string;

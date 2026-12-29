@@ -1,5 +1,5 @@
 import { JobError, toJobError } from "@/engines/errors";
-import type { JobProgress, PdfJob, PdfOperation, PdfOperations, WorkerMessage, WorkerRequest } from "./protocol";
+import type { Job, JobProgress, Operation, Operations, WorkerMessage, WorkerRequest } from "./protocol";
 
 /** The parts of a Web Worker the queue uses, so tests can stand in for it. */
 export interface JobWorker {
@@ -10,13 +10,13 @@ export interface JobWorker {
 }
 
 export interface QueueSetup {
-  createWorker: () => JobWorker;
-  /** Downloads and compiles the engine once. Later calls return at once. */
-  loadEngine: (onPercent: (percent: number) => void) => Promise<WebAssembly.Module>;
+  createWorker: (operation: Operation) => JobWorker;
+  /** Downloads and compiles the engine once, for the jobs that need it. Later calls return at once. */
+  loadEngine: (operation: Operation, onPercent: (percent: number) => void) => Promise<WebAssembly.Module | undefined>;
 }
 
-export interface JobHandle<Name extends PdfOperation> {
-  result: Promise<PdfOperations[Name]["result"]>;
+export interface JobHandle<Name extends Operation> {
+  result: Promise<Operations[Name]["result"]>;
   cancel: () => void;
 }
 
@@ -31,11 +31,11 @@ export class JobQueue {
 
   constructor(private readonly setup: QueueSetup) {}
 
-  run<Name extends PdfOperation>(
-    job: Extract<PdfJob, { operation: Name }>,
+  run<Name extends Operation>(
+    job: Extract<Job, { operation: Name }>,
     onProgress: (progress: JobProgress) => void = () => {},
   ): JobHandle<Name> {
-    const { promise, resolve, reject } = Promise.withResolvers<PdfOperations[Name]["result"]>();
+    const { promise, resolve, reject } = Promise.withResolvers<Operations[Name]["result"]>();
     let worker: JobWorker | undefined;
     let ended = false;
     let release = () => {};
@@ -55,15 +55,15 @@ export class JobQueue {
           release = done;
           onProgress({ stage: "loading", percent: 0 });
           this.setup
-            .loadEngine((percent) => !ended && onProgress({ stage: "loading", percent }))
+            .loadEngine(job.operation, (percent) => !ended && onProgress({ stage: "loading", percent }))
             .then((mupdf) => {
               if (ended) return;
-              worker = this.setup.createWorker();
+              worker = this.setup.createWorker(job.operation);
               worker.onmessage = ({ data }) => {
                 if (ended) return;
                 if (data.type === "progress") onProgress(data.progress);
                 else if (data.type === "problem") fail(new JobError(data.code, data.item, data.detail));
-                else end(() => resolve(data.result as PdfOperations[Name]["result"]));
+                else end(() => resolve(data.result as Operations[Name]["result"]));
               };
               worker.onerror = (event) => fail(new JobError("engine-failed", undefined, event.message));
               onProgress({ stage: "working", percent: 0 });

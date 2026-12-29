@@ -2,13 +2,13 @@
 
 Instructions for AI coding agents working on Zoroarks, a web app that converts and organizes documents and images inside the browser. It has no backend.
 
-**Current state:** Phase 1 is built: Merge, split, remove, extract, reorder, rotate, crop and page numbers. The other 11 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
+**Current state:** Phases 1 and 2 are built: Merge, split, remove, extract, reorder, rotate, crop, page numbers, image converter, compress and repair. The other 7 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
 
 The project was first planned as a Windows desktop app. That plan is dropped. Ignore Tauri, Rust, installers and Microsoft Office if you find them in the Git history.
 
 ## Read first
 
-- [FEATURES.md](docs/FEATURES.md) decides **what** to build: the 19 features, the build order and what is not included.
+- [FEATURES.md](docs/FEATURES.md) decides **what** to build: the 18 features, the build order and what is not included.
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) decides **how**: the stack, engines, job flow and risks.
 - [DESIGN.md](docs/DESIGN.md) decides **how it looks**. If a part you need still says "To be decided", ask the author.
 
@@ -72,7 +72,7 @@ When asking, recommend one option and say why.
 
 ## Known traps
 
-- **Only MuPDF and qpdf have been tested here, and only for the Phase 1 tools.** The rest of ARCHITECTURE.md is based on research. Prove an engine on real files before building a screen around it.
+- **Only MuPDF, qpdf, libheif and LibRaw are used in the app so far.** PyMuPDF (PDF to Word, Markdown) and LibreOffice passed an early test outside the app, with limits: read "early test results" in ARCHITECTURE.md first. PDF to PowerPoint and Excel are still based on research. Prove an engine on real files before building a screen around it.
 - **MuPDF loses links, comments, form fields and bookmarks when it copies pages between files.** Use qpdf, as `engines/pick-pages.ts` does.
 - **MuPDF leaves the content of a deleted page inside the file.** Never use `deletePage` to remove pages. Save with `garbage=compact` when using `objstms`.
 - **qpdf fails after several hundred runs in one worker.** Work in batches, each with a new qpdf.
@@ -80,7 +80,11 @@ When asking, recommend one option and say why.
 - **Do not use `output: 'export'`.** It ignores custom headers, and LibreOffice needs two of them.
 - **Load engine files by URL.** Do not let the Next.js bundler process them.
 - **Engines run only in the browser.** Next.js also runs client components while building, so never load an engine at the top of a file.
-- **Drawing a photo to a canvas drops its hidden data and color profile.** Handle both on purpose.
+- **Drawing a photo to a canvas drops its hidden data and color profile.** `engines/photos/convert.ts` puts both back. Do not go around it.
+- **MuPDF changes colors when it writes a JPG** from a picture with a color profile. Copy the plain numbers first, as `withoutProfile` in `shrink-pictures.ts` does.
+- **LibRaw's script runs text as code,** which the security policy blocks. `scripts/patch-libraw.mjs` changes that while copying, and stops with an error when a new version of `libraw-wasm` no longer fits.
+- **LibRaw reports the size of a photo after turning it upright,** but its camera picture is not turned.
+- **`blobSource` returns 1 MB at most for one read.** To read a whole file, use the Blob itself.
 - **Crop** hides content without deleting it. Never describe it as removing content.
 - **RAW, CR3 and HEIC** are input only. Keep HEIC code separate and removable.
 

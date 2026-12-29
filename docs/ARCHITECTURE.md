@@ -9,12 +9,11 @@ A web app that converts and organizes documents and images inside the browser. I
 | Features | Confidence | Main concern |
 |---|---|---|
 | Organize, page numbers, repair, compress | High | Very large files |
-| Images | High for PNG, JPG and HEIC. Medium for CR3 | Keeping hidden photo data and colors |
-| OCR | High | Slow on long documents |
-| PDF to Word, PowerPoint, Excel, Markdown | Medium | Quality on complex layouts |
-| Word, PowerPoint, Excel to PDF | Medium | Size, start time and missing fonts |
+| Images | High | New cameras may need a newer LibRaw |
+| PDF to Word, PowerPoint, Excel, Markdown | Medium | Quality on complex layouts. Word and Markdown passed an early test |
+| Word, PowerPoint, Excel to PDF | High for simple files | Size, memory and missing fonts |
 
-This is based on research from December 2026. **Only the Phase 1 tools have been built and tested so far.** See [Merge](#merge-test-results) and [Page tools](#page-tools-test-results) for the results.
+This is based on research from December 2026. **Only the tools of Phases 1 and 2 have been built and tested so far.** See [Merge](#merge-test-results), [Page tools](#page-tools-test-results), [Compress and repair](#compress-and-repair-test-results) and [Photos](#photos-test-results) for the results. The engines for Phases 3 and 4 passed an [early test](#phase-3-and-4-engines-early-test-results).
 
 ## Goals
 
@@ -33,9 +32,8 @@ Browser tab (React): file picker, options, previews, progress, saving
 Job queue: checks files, runs one heavy job at a time
         |
 Web Workers: one per job, closed when the job ends
-        +-- MuPDF.js ......... rotate, crop, page numbers, compress, checking results
-        +-- qpdf ............. merge, split, remove, extract, reorder, repair
-        +-- Tesseract.js ..... OCR
+        +-- MuPDF.js ......... rotate, crop, page numbers, compress, repair, checking results
+        +-- qpdf ............. merge, split, remove, extract, reorder
         +-- libheif, LibRaw .. photos
         +-- Pyodide .......... PDF to Word, PowerPoint, Excel, Markdown
         +-- LibreOffice ...... Word, PowerPoint, Excel to PDF
@@ -66,13 +64,11 @@ Sizes are before compression.
 
 | Job | Engine | npm package | Size | License |
 |---|---|---|---|---|
-| Previews, rotate, crop, page numbers, compress | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
-| Split, remove, extract, reorder | qpdf picks the pages, then MuPDF.js cleans up and checks the result | both | | |
+| Previews, rotate, crop, page numbers, compress, repair | MuPDF.js | `mupdf` | 10 MB | AGPL-3.0 |
+| Split, remove, extract, reorder | qpdf picks the pages, then MuPDF.js cleans up and checks the result | `@neslinesli93/qpdf-wasm` | 1.3 MB | Apache-2.0, wrapper ISC |
 | Merge | qpdf joins, then MuPDF.js restores bookmarks and checks the result | both | | |
-| Repair | qpdf, then MuPDF.js if that fails | `@neslinesli93/qpdf-wasm` | 1.3 MB | Apache-2.0, wrapper ISC |
-| OCR (English) | Tesseract.js, on pages drawn by MuPDF.js | `tesseract.js` | 6 to 14 MB | Apache-2.0 |
 | Read HEIC | libheif | `libheif-js` | 1.5 MB | LGPL-3.0 |
-| Read CR3 and RAW | LibRaw | `libraw-wasm` | 1.5 MB | LGPL-2.1 or CDDL-1.0, wrapper ISC |
+| Read CR3 and RAW | LibRaw | `libraw-wasm` | 1.5 MB | LGPL-2.1 (chosen over CDDL-1.0), wrapper ISC |
 | Read and write PNG and JPG | The browser itself | none | 0 | |
 | Pack several results into a ZIP | JSZip | `jszip` | under 1 MB | MIT |
 | PDF to Word | PyMuPDF + pdf2docx on Pyodide | `@bentopdf/pymupdf-wasm` | 52 MB | AGPL-3.0 |
@@ -116,7 +112,8 @@ Cancelling a job closes its worker straight away.
 ## Rules for HEIC
 
 - Keep all HEIC code in its own module. No other tool may use libheif directly.
-- The app must work without it. HEIC files then get a clear "not supported" message, and other image types still work. Test this before the image converter counts as done.
+- The app must work without it. HEIC files then get a clear "not supported" message, and other image types still work. A browser test checks this.
+- To build Zoroarks without HEIC, delete the `libheif` entry in `scripts/copy-engines.mjs`.
 - HEIC uses patented video compression (HEVC). Reading only, and not hosting the app, lowers the risk but does not remove it.
 
 ## Folders
@@ -125,9 +122,9 @@ Cancelling a job closes its worker straight away.
 app/              pages, one per tool
 components/       shared interface parts
 lib/              job queue, file checks, page previews, saving
-workers/          Web Workers: pdf.worker.ts runs one job, preview.worker.ts draws pages
+workers/          Web Workers: pdf.worker.ts and photo.worker.ts run one job, preview.worker.ts draws pages
 engines/          one small module per engine, plus the work that combines them
-scripts/          engine copying, and starting Next.js on this computer only
+scripts/          engine copying, the LibRaw change, and starting Next.js on this computer only
 licenses/         license texts that an engine's package leaves out
 public/engines/   engine files copied during setup, not in Git
 tests/            quality checks
@@ -149,7 +146,8 @@ This is a plain summary, not legal advice.
 
 | Risk | Plan |
 |---|---|
-| LibreOffice is about 240 MB and slow to start | Build it last, load it only when needed, and show progress |
+| LibreOffice is about 240 MB and uses almost 2 GB of memory while it works | Build it last, load it only when needed, and show progress |
+| LibreOffice's script runs text as code, which the security policy blocks | Change two places while copying, as for LibRaw. This worked in the early test |
 | Office files that use fonts the engine lacks will look different | Include free look-alike fonts, and tell users |
 | Large files can run out of memory | Warn early, one job at a time, show a clear message |
 | The LibreOffice, PyMuPDF and qpdf packages are run by small teams | Lock the versions, and keep each engine replaceable |
@@ -157,7 +155,9 @@ This is a plain summary, not legal advice.
 | Firefox says the engines use an older WebAssembly feature for handling errors, which it may drop one day | Update the engines when their makers release new builds |
 | pdf2docx is no longer maintained by its owner | Lock the version and fix bugs in our own copy |
 | Complex PDF layouts will not convert perfectly | Test on real files and tell users when a page is difficult |
-| Saving through the browser drops hidden photo data and color profiles | Copy the data across, and convert colors properly |
+| Saving through the browser drops hidden photo data and color profiles | Solved: our own code reads both and puts them into the new file |
+| LibRaw's script runs text as code, which the security policy blocks | `scripts/patch-libraw.mjs` changes two places while copying, and stops if a new version differs |
+| A new camera may be unknown to LibRaw | Update `libraw-wasm`. Until then the photo gets a clear message |
 | Engines open untrusted files | They run inside the browser's sandbox. Update engines that have security fixes |
 
 ## Merge: test results
@@ -166,7 +166,7 @@ Tested in December 2026 with generated PDFs, in Chromium, Edge and Firefox. Real
 
 - **qpdf joins the files, not MuPDF.** When MuPDF copies pages to another file, links, comments, form fields and bookmarks are lost. qpdf keeps all of them except bookmarks and some links inside the document, which MuPDF then restores.
 - **Form fields with the same name** in two files are renamed, so they stay separate. A second `name` becomes `name+1`.
-- **Damaged files:** this build of qpdf cannot open a PDF with a broken index, but MuPDF can. MuPDF writes a clean copy first, and qpdf joins that. Expect the same in the Repair tool.
+- **Damaged files:** this build of qpdf cannot open a PDF with a broken index, but MuPDF can. MuPDF writes a clean copy first, and qpdf joins that.
 - **Not tested: signed PDFs.** A digital signature covers one exact file, so it cannot stay valid after any merge.
 
 ### Measured limits
@@ -210,15 +210,88 @@ On a computer with 16 GB of memory, for a scan with 5 MB per page:
 
 Files above 900 MB were not tried. A PDF with 1,500 pages opens in under a second, and only the pages near the screen are drawn.
 
+## Compress and repair: test results
+
+Tested in December 2026 in Chromium and Firefox, with generated PDFs and two real scans. The browser tests also run in Edge.
+
+- **Compress makes pictures smaller, not text.** MuPDF.js has no ready function for this, so `engines/mupdf/shrink-pictures.ts` measures how large each picture is shown, then saves it with fewer dots:
+
+  | Level | Dots per inch | JPG quality |
+  |---|---|---|
+  | Low | 200 | 85 |
+  | Medium | 150 | 75 |
+  | High | 100 | 55 |
+
+- **Not touched:** black and white scans and stencils, because JPG would blur them. Pictures with print colors (CMYK) get fewer dots but are never saved as JPG, because some readers show those wrongly.
+- **Less than 2% saved** counts as "cannot get smaller", and no file is offered. Scans that are already small hardly shrink: the two real ones lost 3% at medium and about 30% at high.
+- **Repair uses MuPDF only.** qpdf was tried on the same damaged files and saved nothing that MuPDF could not. Repair tries three ways, each harder than the last: open the file as usual, search it for pages and write a new page list, and give it a new header and ending.
+- **What repair cannot do:** find pages in a file that was cut off when its pages are packed into larger parts, as newer Word versions write them.
+- **Not tested: signed PDFs.**
+
+### Measured limits
+
+On a computer with 16 GB of memory:
+
+| Job | Chromium | Firefox |
+|---|---|---|
+| Compress 480 MB, 95 large photos | 39 seconds | 42 seconds |
+| Compress 900 MB, 178 large photos | 73 seconds | Not tested |
+| Compress 1,500 pages of text | under 1 second | under 1 second |
+| Repair 430 MB, cut off at the end | 3 seconds | 2 seconds |
+| Repair 810 MB, cut off at the end | 8 seconds | Not tested |
+
+## Photos: test results
+
+Tested in December 2026 in Chromium and Firefox with free sample photos: 11 RAW files (Canon CR3 and CR2, Nikon, Sony, Fujifilm, and DNG from Apple, Google, Samsung and Xiaomi phones) and 6 HEIC files, 4 of them from iPhones. The browser tests also run in Edge.
+
+- **The camera's own picture comes first.** The three CR3 files tested hold it in full size. It counts as full size from 90% of the sensor's width and height. Otherwise LibRaw develops the raw data, which takes 1 to 3 seconds, and about 14 seconds for Fujifilm's X-Trans sensors.
+- **Colors:** the numbers of each dot stay as they are, and the new file gets the original color profile. Phones and cameras that only name their colors (Display P3, Adobe RGB) get a profile that we write ourselves. Print and grey profiles do not fit the new file, so the browser changes those colors.
+- **Hidden data:** our own code in `engines/photos/` moves Exif and XMP to the new file. Notes of the camera maker in RAW files are left behind, because they point to places in the old file.
+- **JPG to JPG and PNG to PNG** are not saved a second time, so nothing is lost. A JPG that has to be turned is the only exception.
+- **A photo with its end missing:** Firefox shows the part that arrived, and the user gets a warning. Chrome and Edge refuse it.
+- **A DNG from an unofficial camera app** came out purple, because the app wrote wrong color settings into it. The DNG files of Apple, Google and Samsung were right.
+- **Not tested:** HDR and Live Photos from new iPhones, and RAW files of cameras that are not listed here.
+
+### Measured limits
+
+60 photos, 40% of them HEIC and 60% RAW, took 58 seconds in Chromium. After 20 jobs in a row, the page used no more memory than after 5.
+
+## Phase 3 and 4 engines: early test results
+
+Tested in December 2026 in Chromium, Edge and Firefox, **outside the app**. The tools themselves are not built yet. Only seven files were used: one Word, one PowerPoint and one Excel file going to PDF, and three PDFs going to Word. The results were opened in Microsoft Word, and the new PDFs were compared with the ones Microsoft Office makes.
+
+| | PDF to Word | Office to PDF |
+|---|---|---|
+| Verdict | **Yes, with limits** | **Yes, with limits** |
+| Start | 3 to 5 seconds | 1 to 2 seconds |
+| Start and one file | 4 to 8 seconds | 2 to 4 seconds |
+| Most memory used (Edge) | 1.1 GB | 1.9 GB |
+| Works with the app's security policy | Yes, unchanged | Only after changing two places in `soffice.js` |
+
+**PDF to Word**
+
+- Text can be edited, a simple table stays a real table, and the page count and layout stay the same.
+- Bullets turned into empty boxes, and a line under the title was lost. Fix the bullets when building the tool.
+- Headings look right, but Word sees them as normal text.
+- A scan becomes a Word file with only pictures.
+- Markdown works too, but in the test table one shaded row was crossed out, and the heading above it became part of the table.
+
+**Office to PDF**
+
+- The Word file came out almost the same as from Microsoft Word. The slides kept their layout.
+- Missing fonts are the main difference. Lato was replaced and lost its bold, and so did bold Calibri. The Excel file took 6 pages instead of 5. Add free fonts such as Carlito Bold and Lato.
+- **Use a fresh engine for each file.** That worked 24 times out of 24. One engine used for several files got stuck once.
+- The package's own `destroy()` hangs, so end the worker instead.
+- `soffice.js` runs text as code in two places, as LibRaw does. Change them while copying, as `scripts/patch-libraw.mjs` does.
+
+**Not tested:** complex PDFs with columns or merged table cells, locked Office files, macros, wide sheets, very large files, and PDF to PowerPoint and Excel.
+
 ## Test these first
 
 Each is a small experiment, best done before building the screens that depend on it.
 
-1. PDF to Word on real, complex files
-2. LibreOffice starting in Chrome, Edge and Firefox, with time and memory measured
-3. A 500-page PDF through compress. The Phase 1 tools are done
-4. Real CR3 and iPhone HEIC photos
-5. An OCR result that is searchable and looks unchanged
+1. PDF to PowerPoint and PDF to Excel, with our own code
+2. PDF to Word on PDFs with columns and difficult tables
 
 ## Sources
 
@@ -227,7 +300,6 @@ Each is a small experiment, best done before building the screens that depend on
 - PyMuPDF in the browser: https://pymupdf.readthedocs.io/en/latest/pyodide.html
 - PyMuPDF browser package: https://www.npmjs.com/package/@bentopdf/pymupdf-wasm
 - LibreOffice browser package: https://www.npmjs.com/package/@matbee/libreoffice-converter
-- Tesseract.js: https://github.com/naptha/tesseract.js
 - libheif-js: https://www.npmjs.com/package/libheif-js
 - libraw-wasm: https://github.com/ybouane/libraw-wasm
 - Next.js static export limits: https://nextjs.org/docs/app/guides/static-exports

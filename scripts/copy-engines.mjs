@@ -1,8 +1,9 @@
 // Copies engine files from their npm packages into public/engines/, so the app
 // serves them itself and the browser loads them by URL. Runs after npm install.
-import { appendFile, cp, mkdir, rm, stat } from "node:fs/promises";
+import { appendFile, cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { patchLibraw } from "./patch-libraw.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "public", "engines");
@@ -30,6 +31,27 @@ const engines = [
     // The package is an older style of script. This line lets a module worker import it.
     append: ["qpdf.js", "\nexport default Module;\n"],
   },
+  {
+    // To build Zoroarks without HEIC, delete this entry. Other photos keep working.
+    name: "libheif",
+    files: [
+      ["node_modules/libheif-js/libheif-wasm/libheif.js", "libheif.js"],
+      ["node_modules/libheif-js/libheif-wasm/libheif.wasm", "libheif.wasm"],
+      ["node_modules/libheif-js/libheif-wasm/LICENSE", "LICENSE.txt"],
+    ],
+    append: ["libheif.js", "\nexport default libheif;\n"],
+  },
+  {
+    name: "libraw",
+    files: [
+      ["node_modules/libraw-wasm/dist/libraw.js", "libraw.js"],
+      ["node_modules/libraw-wasm/dist/libraw.wasm", "libraw.wasm"],
+      ["licenses/libraw-LICENSE.txt", "LICENSE.txt"],
+      ["licenses/libraw-COPYRIGHT.txt", "COPYRIGHT.txt"],
+      ["licenses/libraw-NOTICE.txt", "NOTICE.txt"],
+    ],
+    change: ["libraw.js", patchLibraw],
+  },
 ];
 
 for (const engine of engines) {
@@ -46,6 +68,11 @@ for (const engine of engines) {
   if (engine.append) {
     const [file, text] = engine.append;
     await appendFile(path.join(folder, file), text);
+  }
+  if (engine.change) {
+    const [file, change] = engine.change;
+    const place = path.join(folder, file);
+    await writeFile(place, change(await readFile(place, "utf8")));
   }
   console.log(`Copied ${engine.name} to public/engines/${engine.name}`);
 }

@@ -7,6 +7,12 @@ export type ProblemCode =
   | "wrong-password"
   | "out-of-memory"
   | "incomplete-result"
+  | "not-smaller"
+  | "beyond-repair"
+  | "not-photo"
+  | "damaged-photo"
+  | "incomplete-photo"
+  | "no-heic"
   | "engine-load"
   | "engine-failed"
   | "cancelled";

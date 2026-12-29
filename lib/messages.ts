@@ -8,7 +8,7 @@ export interface ProblemText {
 }
 
 /** Problems that may go away on a second try with the same file. */
-export const worthRetrying = new Set<ProblemCode>(["out-of-memory", "engine-load", "engine-failed", "incomplete-result"]);
+export const worthRetrying = new Set<ProblemCode>(["out-of-memory", "engine-load", "engine-failed", "incomplete-result", "incomplete-photo"]);
 
 export const problems: Record<ProblemCode, ProblemText> = {
   "not-pdf": { cause: "This is not a PDF.", next: "Remove it, or choose the PDF version of this file." },
@@ -27,7 +27,22 @@ export const problems: Record<ProblemCode, ProblemText> = {
     cause: "The finished file was missing pages, so it was not kept.",
     next: "Try again. If it happens again, one of the files may be damaged.",
   },
-  "engine-load": { cause: "The PDF tools could not start.", next: "Reload this page and try again." },
+  "not-smaller": {
+    cause: "This PDF is already about as small as it can get.",
+    next: "Try a higher level, or keep your original file.",
+  },
+  "beyond-repair": {
+    cause: "No pages could be found in this file.",
+    next: "Look for an older copy, or ask the sender for a new one.",
+  },
+  "not-photo": {
+    cause: "This is not a photo that Zoroarks can read.",
+    next: "Remove it, or choose a JPG, PNG, HEIC or RAW file.",
+  },
+  "damaged-photo": { cause: "This photo is damaged and cannot be read.", next: "Remove it, or get a new copy of the photo." },
+  "incomplete-photo": { cause: "The finished photo could not be opened, so it was not kept.", next: "Try again, or choose the other file type." },
+  "no-heic": { cause: "HEIC photos are not supported in this copy of Zoroarks.", next: "Remove it. Other photos still work." },
+  "engine-load": { cause: "The tools could not start.", next: "Reload this page and try again." },
   "engine-failed": { cause: "Something went wrong while working on the files.", next: "Try again, or remove the last file you added." },
   cancelled: { cause: "You cancelled this.", next: "Start again when you are ready." },
 };

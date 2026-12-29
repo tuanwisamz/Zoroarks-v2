@@ -1,6 +1,6 @@
 # Zoroarks: Feature List
 
-19 features, all running inside the browser. See [ARCHITECTURE.md](ARCHITECTURE.md) for how they work.
+18 features, all running inside the browser. See [ARCHITECTURE.md](ARCHITECTURE.md) for how they work.
 
 ## Convert to PDF
 
@@ -19,7 +19,7 @@
 | 6 | PDF to Excel | XLSX | Extracts tables |
 | 7 | PDF to Markdown | MD | Keeps headings, lists and tables |
 
-Scanned PDFs contain no real text. The app should detect this and offer OCR first.
+Scanned PDFs contain no real text, so the result can only hold pictures of the pages. The app should detect this and say so first.
 
 ## Images
 
@@ -36,6 +36,7 @@ Photo quality rules:
 - Save as JPG by default. PNG files are much larger.
 - Apply the photo's rotation once, then reset its orientation tag, so it is never turned twice.
 - Colors must match the original, even when hidden photo data is removed.
+- Use the full-size picture that many cameras store inside a RAW file. Develop the raw data only when there is none.
 - Tell users that HDR photos may look flatter, and that Live Photos become still images.
 
 ## Organize
@@ -56,13 +57,12 @@ Photo quality rules:
 |---|---|---|
 | 16 | Compress | Make the file smaller, with low, medium and high levels |
 | 17 | Repair | Recover what it can from a damaged PDF |
-| 18 | OCR | Make scanned PDFs searchable (English) |
 
 ## Edit
 
 | # | Feature | What it does |
 |---|---|---|
-| 19 | Page numbers | Add numbers, with position, size and starting number |
+| 18 | Page numbers | Add numbers, with position, size and starting number |
 
 ## Every tool should have
 
@@ -89,8 +89,8 @@ Photo quality rules:
 
 | Phase | What gets built | Difficulty |
 |---|---|---|
-| 1 | Organize tools and page numbers (9 to 15, 19) | Easy |
-| 2 | Images, compress, repair and OCR (8, 16 to 18) | Medium |
+| 1 | Organize tools and page numbers (9 to 15, 18) | Easy |
+| 2 | Images, compress and repair (8, 16, 17) | Medium |
 | 3 | PDF to Word, PowerPoint, Excel and Markdown (4 to 7) | Hard |
 | 4 | Word, PowerPoint and Excel to PDF (1 to 3) | Hard |
 
@@ -124,5 +124,5 @@ Extra checks for the image converter:
 - **Convert:** saving as HEIC, images to PDF, HTML to PDF, PDF to images, PDF/A
 - **Edit:** edit PDF, watermark, forms
 - **Security and review:** protect, unlock (as its own tool), sign, redact, compare
-- **Other:** AI summary, translate, scan to PDF, workflows
+- **Other:** OCR (reading text from scanned pages), AI summary, translate, scan to PDF, workflows
 - **Platforms:** phones, tablets, public hosting, user accounts

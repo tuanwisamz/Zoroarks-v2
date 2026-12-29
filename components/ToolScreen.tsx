@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { formatSize, plural } from "@/lib/files/format";
+import { fileKinds, type FileKind } from "@/lib/files/kinds";
 import { readyFiles, type FileList } from "@/lib/files/use-file-list";
 import type { ToolRun } from "@/lib/jobs/use-tool-run";
 import { problems } from "@/lib/messages";
@@ -17,6 +18,8 @@ import styles from "./ToolScreen.module.css";
 interface ToolScreenProps {
   title: string;
   description: string;
+  /** What the tool takes and makes. PDFs, unless it says otherwise. */
+  kind?: FileKind;
   files: FileList;
   run: ToolRun;
   /** The list of files. Leave it out for a tool that opens one PDF at a time. */
@@ -38,7 +41,7 @@ interface ToolScreenProps {
 }
 
 /** Everything the tools have in common: adding files, the options panel, progress, results and focus. */
-export function ToolScreen({ title, description, files, run, list, children, afterRun, options, start, zipName = "pdfs.zip" }: ToolScreenProps) {
+export function ToolScreen({ title, description, kind = fileKinds.pdf, files, run, list, children, afterRun, options, start, zipName = "pdfs.zip" }: ToolScreenProps) {
   const { items } = files;
   const { step } = run;
   const editing = step.name === "editing";
@@ -78,7 +81,7 @@ export function ToolScreen({ title, description, files, run, list, children, aft
         empty={editing && items.length === 0}
         files={
           editing ? (
-            <DropArea fileType="PDF" accept=".pdf,application/pdf" slim={items.length > 0} opened={opened || undefined} onFiles={files.add}>
+            <DropArea kind={kind} slim={items.length > 0} opened={opened || undefined} onFiles={files.add}>
               {step.problem && items.length > 0 && (
                 <div className={styles.box}>
                   <Message kind="error" title={problems[step.problem].cause}>
@@ -106,7 +109,7 @@ export function ToolScreen({ title, description, files, run, list, children, aft
             </DropArea>
           ) : (
             <div className={styles.column}>
-              <RunPanel run={run} />
+              <RunPanel run={run} noun={kind.noun} />
               {afterRun}
             </div>
           )

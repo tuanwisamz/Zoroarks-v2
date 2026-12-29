@@ -12,5 +12,22 @@ tests/.generated/
 test-results/
 playwright-report/
 
+# The author's own sample files. They stay on this computer
+tests/*.pdf
+tests/*.docx
+tests/*.pptx
+tests/*.xlsx
+tests/*.csv
+# Photos can hold the place where they were taken
+tests/*.cr3
+tests/*.cr2
+tests/*.dng
+tests/*.nef
+tests/*.arw
+tests/*.heic
+tests/*.jpg
+tests/*.jpeg
+tests/*.png
+
 # Local settings
 .env*

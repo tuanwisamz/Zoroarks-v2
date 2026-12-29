@@ -26,6 +26,8 @@
     "@fontsource/glacial-indifference": "6.0.0",
     "@neslinesli93/qpdf-wasm": "0.3.1",
     "jszip": "3.10.2",
+    "libheif-js": "1.23.7",
+    "libraw-wasm": "1.6.0",
     "mupdf": "1.28.6",
     "next": "16.5.3",
     "react": "19.3.1",

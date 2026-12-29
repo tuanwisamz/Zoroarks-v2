@@ -2,7 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { devices, expect, test, type Page } from "@playwright/test";
 import { lockPdf } from "../support/engines";
 import { plainPdf } from "../support/make-pdf";
-import { addFiles, openMerge, openPage, pdfFile } from "./helpers";
+import { testHeic, testPng } from "../support/make-photo";
+import { addFiles, openMerge, openPage, pdfFile, photoFile } from "./helpers";
 
 const problemsOn = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
@@ -37,6 +38,18 @@ for (const theme of ["light", "dark"]) {
     await expect(page.getByText("Your PDF is ready")).toBeVisible();
     expect(await problemsOn(page)).toEqual([]);
   });
+
+  test(`has no accessibility problems in the photo tool in ${theme} mode`, async ({ page }) => {
+    await openPage(page, "/tools/image-converter");
+    if (theme === "dark") await page.getByRole("switch", { name: "Dark mode" }).click();
+    await addFiles(page, [photoFile("a.png", testPng()), photoFile("b.heic", testHeic()), photoFile("notes.jpg", new TextEncoder().encode("text"))]);
+    await page.getByLabel("Remove hidden photo data").check();
+    await expect(page.getByRole("button", { name: "Convert 2 photos" })).toBeEnabled();
+    expect(await problemsOn(page)).toEqual([]);
+    await page.getByRole("button", { name: "Convert 2 photos" }).click();
+    await expect(page.getByText("2 photos are ready")).toBeVisible();
+    expect(await problemsOn(page)).toEqual([]);
+  });
 }
 
 test("opens in light mode, and remembers dark mode without flashing", async ({ page }) => {
@@ -52,11 +65,11 @@ test("opens in light mode, and remembers dark mode without flashing", async ({ p
   await expect(page.getByRole("switch", { name: "Dark mode" })).toBeChecked();
 });
 
-test("shows all 19 tools, and opens only the finished ones", async ({ page }) => {
+test("shows all 18 tools, and opens only the finished ones", async ({ page }) => {
   await openPage(page, "/");
-  await expect(page.locator("main").getByRole("listitem")).toHaveCount(19);
-  await expect(page.locator("main").getByRole("link")).toHaveCount(8);
-  await expect(page.getByText("Not ready yet")).toHaveCount(11);
+  await expect(page.locator("main").getByRole("listitem")).toHaveCount(18);
+  await expect(page.locator("main").getByRole("link")).toHaveCount(11);
+  await expect(page.getByText("Not ready yet")).toHaveCount(7);
   for (const width of [1280, 960, 700]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await scrollsSideways(page)).toBe(false);

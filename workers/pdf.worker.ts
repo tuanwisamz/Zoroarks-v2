@@ -1,14 +1,16 @@
 import { blobSource } from "@/engines/byte-source";
+import { compressPdf } from "@/engines/compress";
 import { editPdf } from "@/engines/edit-pdf";
-import { toJobError } from "@/engines/errors";
+import { JobError, toJobError } from "@/engines/errors";
 import { mergePdfs } from "@/engines/merge";
 import { loadMupdf } from "@/engines/mupdf/load";
 import { inspectPdf } from "@/engines/mupdf/open";
 import { pickPages } from "@/engines/pick-pages";
 import { loadQpdf } from "@/engines/qpdf/load";
+import { inspectForRepair, repairPdf } from "@/engines/repair";
 import type { PdfBytes } from "@/engines/source";
 import { packZip } from "@/lib/download/save";
-import type { JobInput, JobStage, NewPdf, PdfOperation, PdfOperations, WorkerMessage, WorkerRequest } from "@/lib/jobs/protocol";
+import type { JobInput, JobStage, NewPdf, Operation, Operations, PhotoOperation, WorkerMessage, WorkerRequest } from "@/lib/jobs/protocol";
 
 /** Runs one job. The job queue then closes the worker, which frees its memory. */
 const send = (message: WorkerMessage) => self.postMessage(message);
@@ -17,12 +19,15 @@ const report = (stage: JobStage) => (percent: number) => send({ type: "progress"
 const sourceOf = ({ file, password }: JobInput) => ({ data: file, password });
 const newPdf = (bytes: PdfBytes, pages: number): NewPdf => ({ file: new Blob([bytes], { type: "application/pdf" }), pages });
 
-async function run(request: WorkerRequest): Promise<PdfOperations[PdfOperation]["result"]> {
+type PdfRequest = Exclude<WorkerRequest, { operation: PhotoOperation }>;
+
+async function run(request: PdfRequest): Promise<Operations[Operation]["result"]> {
   if (request.operation === "zip") return { file: await packZip(request.files, report("packing")) };
+  if (!request.mupdf) throw new JobError("engine-load");
   const mupdf = await loadMupdf(request.mupdf);
   switch (request.operation) {
     case "inspect":
-      return inspectPdf(mupdf, blobSource(request.input.file), request.input.password);
+      return (request.damagedWelcome ? inspectForRepair : inspectPdf)(mupdf, blobSource(request.input.file), request.input.password);
     case "merge": {
       const { bytes, pages, bookmarksLost } = await mergePdfs(mupdf, loadQpdf, request.inputs.map(sourceOf), (stage, percent) =>
         report(stage)(percent),
@@ -39,10 +44,18 @@ async function run(request: WorkerRequest): Promise<PdfOperations[PdfOperation][
       const { bytes, pages } = editPdf(mupdf, sourceOf(request.input), request.edit, report("writing"));
       return newPdf(bytes, pages);
     }
+    case "compress": {
+      const { bytes, pages } = compressPdf(mupdf, sourceOf(request.input), request.level, report("writing"));
+      return newPdf(bytes, pages);
+    }
+    case "repair": {
+      const { bytes, pages, damaged, emptyPages } = repairPdf(mupdf, sourceOf(request.input), report("writing"));
+      return { ...newPdf(bytes, pages), damaged, emptyPages };
+    }
   }
 }
 
-self.onmessage = async ({ data }: MessageEvent<WorkerRequest>) => {
+self.onmessage = async ({ data }: MessageEvent<PdfRequest>) => {
   try {
     send({ type: "result", result: await run(data) });
   } catch (error) {

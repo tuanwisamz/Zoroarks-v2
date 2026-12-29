@@ -1,4 +1,4 @@
-import { loadEngine } from "@/lib/jobs/pdf-queue";
+import { loadMupdfOnce } from "@/lib/jobs/shared-queue";
 import type { PreviewAnswer, PreviewRequest } from "./preview-protocol";
 
 interface Drawing {
@@ -15,7 +15,7 @@ export class PreviewSession {
   private lastId = 0;
 
   constructor(file: Blob, password?: string) {
-    loadEngine()
+    loadMupdfOnce()
       .then((mupdf) => {
         if (this.closed) return;
         this.worker = new Worker(new URL("../../workers/preview.worker.ts", import.meta.url), { type: "module", name: "preview" });

@@ -67,15 +67,15 @@ Fonts must be free to share, because they ship with the app. Include the Open Fo
 
 ### Home
 
-**Must include:** a place to drop or choose files, all 19 tools in their groups, and a short note that files stay on the computer.
+**Must include:** a place to drop or choose files, all 18 tools in their groups, and a short note that files stay on the computer.
 
 **Layout:** Up to 1200 px wide. The title and drop area are centered, the list of tools is left-aligned.
 
 - **Header:** logo and name on the left, theme switch on the right.
-- **Top:** the title "Choose a PDF tool", then "Your files stay on this computer."
-- **Drop area:** the same as on a tool page. After files are added, it shrinks to a slim bar above a panel that says "Now choose a tool below", with the first three file names and "Remove all". The tool that opens next takes the files.
+- **Top:** the title "Choose a tool", then "Your files stay on this computer."
+- **Drop area:** the same as on a tool page, with "Choose files", because it takes PDFs and photos. After files are added, it shrinks to a slim bar above a panel that says "Now choose a tool below", with the first three file names and "Remove all". The tool that opens next takes the files.
 - **Tools:** one wide row per group. The group name is on the left. Its tools are on the right in up to three columns, each with a line icon, a name and a short description.
-- **Dividers:** a thin line between groups. All 19 tools are visible without opening a menu.
+- **Dividers:** a thin line between groups. All 18 tools are visible without opening a menu.
 
 ### Tool page
 
@@ -83,7 +83,7 @@ Fonts must be free to share, because they ship with the app. Include the Open Fo
 
 **Layout:** One centered drop area at first. Once there are files: files on the left, a 320 px options panel on the right.
 
-- **Empty:** the title and one sentence are centered above a frame up to 800 px wide. In the frame: the star, a large "Choose PDF files" button, 72 px high, and "or drop them here". No options yet. Change "PDF" to match what the tool accepts. No buttons for Google Drive or Dropbox, because files never leave the computer.
+- **Empty:** the title and one sentence are centered above a frame up to 800 px wide. In the frame: the star, a large "Choose PDF files" button, 72 px high, and "or drop them here". No options yet. The image converter says "Choose photos". No buttons for Google Drive or Dropbox, because files never leave the computer.
 - **With files:** the drop area shrinks to a slim bar above the list, with an "Add files" button.
 - **File row:** drag handle, name, page count, size, "Move up", "Move down" and "Remove". Long names are shortened in the middle so the file ending stays visible.
 - **Options panel:** the start button stays visible at the bottom. It names the action, such as "Merge PDFs", never "Submit".
@@ -109,6 +109,18 @@ Used by remove, extract, reorder, rotate and crop.
 - **Position:** a small drawing of a page with six places to choose from. The chosen place shows the first number.
 - **Size:** small, medium or large (9, 12 or 16 pt). **First number:** a field. With several files, each one starts at this number.
 
+### Image converter
+
+- **File row:** shows the kind of photo, such as "CR3" or "HEIC", in place of the page count.
+- **File type:** JPG (chosen at first) or PNG, with one sentence about the difference.
+- **Remove hidden photo data:** a checkbox, off at first, with one sentence that names the date, camera and place.
+- **HEIC photos in the list:** one more sentence says that Live Photos become still photos and bright areas can look flatter.
+
+### Compress and repair
+
+- **Compress:** low, medium (chosen at first) or high, with one sentence about the chosen level. The size now is shown above. Each finished file says how much smaller it is than the original.
+- **Repair:** no options. A file that cannot be read shows "Damaged" in its row and can still be started, because that is what this tool is for. Each finished file says what was found: no damage, how many pages came back, or how many came back empty.
+
 ### Progress and results
 
 **Must include:** progress for each file, a cancel button, download buttons for one file or all as a ZIP, and errors shown next to the file they belong to.
@@ -127,7 +139,7 @@ Every message has an icon and words. Messages about one file appear inside its r
 | Moment | Must say | Look |
 |---|---|---|
 | Locked PDF | Ask for the password. The new file will not be protected | In the file's row: lock icon, password field with a show button, and "Unlock". The protection note sits below the field in normal text |
-| Scanned PDF | This file has no real text. Offer OCR first | In the file's row: warning icon, "Run OCR first" as the main button and "Continue without OCR" as the secondary button |
+| Scanned PDF | This file has no real text, so the result will hold pictures of the pages. Continue or cancel | In the file's row: warning icon, with "Continue" and "Cancel" |
 | File may be too large | It may fail in the browser. Continue or cancel | In the file's row: warning icon and file size, with "Continue" and "Cancel" |
 | Engine loading | What is loading, and its progress | In the options panel, above the start button: the name of what is loading, a progress line and a percentage |
 | Conversion failed | What went wrong and what to do next | In the file's row: error icon, the cause in bold, the next step in normal text, and "Try again" |

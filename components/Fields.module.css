@@ -48,6 +48,32 @@
   border: 6px solid var(--action);
 }
 
+.choice input[type="checkbox"] {
+  border-radius: 5px;
+}
+
+/* A tick, drawn as a corner turned by 45 degrees. */
+.choice input[type="checkbox"]:checked {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--action);
+  background: var(--action);
+}
+
+.choice input[type="checkbox"]:checked::after {
+  width: 6px;
+  height: 11px;
+  border: solid var(--action-text);
+  border-width: 0 2.5px 2.5px 0;
+  content: "";
+  transform: translateY(-1px) rotate(45deg);
+}
+
+/* Lines up with the words, not with the box. */
+.check .help {
+  padding-left: calc(20px + var(--space-3));
+}
+
 .field {
   display: grid;
   gap: var(--space-1);

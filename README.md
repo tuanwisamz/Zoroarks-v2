@@ -2,7 +2,7 @@
 
 A web app for converting and organizing PDFs, Office documents and photos. It runs on your own computer, inside your browser. Your files are never uploaded.
 
-> **Status: early.** The Organize tools and page numbers work. The other 11 tools are not built yet.
+> **Status: early.** 11 of the 18 tools work: organizing, page numbers, compress, repair and the image converter. Converting PDFs from and to Office files is not built yet.
 
 ## Why Zoroarks
 
@@ -13,7 +13,7 @@ A web app for converting and organizing PDFs, Office documents and photos. It ru
 
 ## Features
 
-Ready now: everything under Organize PDFs, and page numbers. The rest is planned.
+Ready now: images, organize, optimize and edit. The first two groups are planned.
 
 | Group | Tools |
 |---|---|
@@ -21,7 +21,7 @@ Ready now: everything under Organize PDFs, and page numbers. The rest is planned
 | Convert from PDF | Word, PowerPoint, Excel, Markdown |
 | Images | Convert CR3, other RAW, HEIC, PNG and JPG files to PNG or JPG |
 | Organize PDFs | Merge, split, remove pages, extract pages, reorder pages, rotate, crop |
-| Optimize PDFs | Compress, repair, OCR (makes scanned pages searchable) |
+| Optimize PDFs | Compress, repair |
 | Edit PDFs | Add page numbers |
 
 ## Start the app
@@ -51,11 +51,13 @@ Press Ctrl+C in the terminal to stop it. Next time, only steps 3 and 4 are neede
 - **Computers only.** Phones and tablets are not supported.
 - **There is no public website.** You run Zoroarks yourself.
 - **Very large files may fail.** A browser tab can use only a limited amount of memory.
-- **Office to PDF is slow to start.** It loads a full copy of LibreOffice, about 240 MB. You do not need Microsoft Office.
+- **Office to PDF needs a lot of memory.** It runs a full copy of LibreOffice, about 240 MB on disk and almost 2 GB of memory while it works. You do not need Microsoft Office.
 - **Complex files will not convert perfectly.** Check the result when a page has an unusual layout.
-- **Scanned PDFs need OCR first.** They contain pictures of text, not real text. OCR will support English only.
+- **Scanned PDFs do not convert to editable text.** They contain pictures of text, not real text, and Zoroarks does not read text from pictures.
 - **Locked PDFs need their password.** Zoroarks will ask for it and never save it. The new file will not be password-protected.
 - **Converted photos keep their hidden data** by default, including location. You can choose to remove it.
+- **RAW photos look as the camera made them.** Zoroarks uses the full-size picture that many cameras store inside the RAW file. If there is none, it develops the photo itself, so the colors can differ a little from the camera's own.
+- **Repair cannot bring back what is gone.** It saves every page that is still in the damaged file.
 - **Cropping hides content, it does not delete it.** Do not use it to remove private information.
 
 ## For developers

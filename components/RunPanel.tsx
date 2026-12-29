@@ -1,6 +1,6 @@
 import type { ProblemCode } from "@/engines/errors";
 import type { JobStage } from "@/lib/jobs/protocol";
-import type { OutputFacts, TaskView, ToolRun } from "@/lib/jobs/use-tool-run";
+import type { Note, OutputFacts, TaskView, ToolRun } from "@/lib/jobs/use-tool-run";
 import { formatSize, plural } from "@/lib/files/format";
 import { problems } from "@/lib/messages";
 import { Button } from "./Button";
@@ -11,7 +11,7 @@ import styles from "./RunPanel.module.css";
 
 const stageWords: Record<JobStage, string> = {
   waiting: "Waiting",
-  loading: "Loading the PDF tools",
+  loading: "Loading the tools",
   working: "Reading the file",
   writing: "Making the new file",
   joining: "Joining files",
@@ -20,11 +20,19 @@ const stageWords: Record<JobStage, string> = {
   packing: "Packing the ZIP",
 };
 
-const Facts = ({ pages, size }: OutputFacts) => (
+const Facts = ({ pages, measure, size, sizeBefore }: OutputFacts) => (
   <p className={styles.facts}>
-    {plural(pages, "page")}, {formatSize(size)}
+    {pages === undefined ? measure : plural(pages, "page")}, {formatSize(size)}
+    {sizeBefore !== undefined && `, ${Math.round(100 * (1 - size / sizeBefore))}% smaller than ${formatSize(sizeBefore)}`}
   </p>
 );
+
+const Notes = ({ notes = [] }: { notes?: Note[] }) =>
+  notes.map(({ kind, title, text }) => (
+    <Message key={title} kind={kind} title={title}>
+      {text && <p>{text}</p>}
+    </Message>
+  ));
 
 function Working({ task }: { task: TaskView }) {
   const { state } = task;
@@ -48,7 +56,7 @@ interface Row {
 }
 
 /** Shows progress while the jobs of a tool run, and then the finished files. */
-export function RunPanel({ run }: { run: ToolRun }) {
+export function RunPanel({ run, noun }: { run: ToolRun; noun: string }) {
   const { step } = run;
   if (step.name === "editing") return null;
   const [first] = step.tasks;
@@ -88,7 +96,7 @@ export function RunPanel({ run }: { run: ToolRun }) {
     return (
       <div className={styles.box}>
         <div className={styles.result}>
-          <Message kind="success" title="Your PDF is ready">
+          <Message kind="success" title={`Your ${noun} is ready`}>
             <FileName name={only.name} />
             <Facts {...only.output} />
           </Message>
@@ -96,11 +104,7 @@ export function RunPanel({ run }: { run: ToolRun }) {
             Download
           </Button>
         </div>
-        {first?.state.status === "done" && first.state.bookmarksLost && (
-          <Message kind="warning" title="Bookmarks could not be kept.">
-            <p>All pages are there, but the new file has no bookmarks.</p>
-          </Message>
-        )}
+        <Notes notes={only.output.notes} />
       </div>
     );
   }
@@ -108,7 +112,7 @@ export function RunPanel({ run }: { run: ToolRun }) {
   return (
     <>
       <div className={styles.box}>
-        <Message kind="success" title={finished.length === 1 ? "1 PDF is ready" : `${finished.length.toLocaleString("en")} PDFs are ready`}>
+        <Message kind="success" title={`${plural(finished.length, noun)} ${finished.length === 1 ? "is" : "are"} ready`}>
           <p>{finished.length > 1 ? "Download them together as one ZIP, or one by one." : "You can download it below."}</p>
         </Message>
       </div>
@@ -122,6 +126,11 @@ export function RunPanel({ run }: { run: ToolRun }) {
                   Download
                 </Button>
                 <Facts {...output} />
+                {output.notes && output.notes.length > 0 && (
+                  <div className={styles.wide}>
+                    <Notes notes={output.notes} />
+                  </div>
+                )}
               </>
             ) : (
               code && (

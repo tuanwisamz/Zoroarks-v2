@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { toJobError, type ProblemCode } from "@/engines/errors";
-import { pdfQueue } from "@/lib/jobs/pdf-queue";
+import { check, type CheckKind } from "./check";
 import { LARGE_FILE_BYTES } from "./limits";
 import { setWaitingFiles, waitingFiles } from "./waiting-files";
 
@@ -11,7 +11,14 @@ export type FileState =
   /** Waits for the user, because it may be too large for the browser. */
   | { status: "large" }
   | { status: "locked"; wrong: boolean; checking: boolean }
-  | { status: "ready"; pages: number; repaired: boolean }
+  | {
+      status: "ready";
+      /** Zero for photos, and for damaged files whose pages are not known yet. */
+      pages: number;
+      repaired: boolean;
+      /** Shown in place of the number of pages. */
+      label?: string;
+    }
   | { status: "failed"; code: ProblemCode };
 
 export interface FileItem {
@@ -72,9 +79,9 @@ const newItem = (file: File): FileItem => ({
 
 /**
  * The files of one tool: adding, checking, unlocking, ordering and removing.
- * With "one", a new file takes the place of the last one.
+ * With "one", a new file takes the place of the last one. "kind" says what the tool takes.
  */
-export function useFileList({ one = false }: { one?: boolean } = {}) {
+export function useFileList({ one = false, kind = "pdf" }: { one?: boolean; kind?: CheckKind } = {}) {
   const [arrived] = useState(() => (one ? waitingFiles().slice(0, 1) : waitingFiles()).map(newItem));
   const [notAdded, setNotAdded] = useState(() => waitingFiles().length - arrived.length);
   const [items, change] = useReducer(changeFiles, arrived);
@@ -82,12 +89,12 @@ export function useFileList({ one = false }: { one?: boolean } = {}) {
 
   const startCheck = useCallback((id: string, file: File, password?: string) => {
     checks.current.get(id)?.();
-    const job = pdfQueue.run({ operation: "inspect", input: { file, password } });
+    const job = check(kind, file, password);
     checks.current.set(id, job.cancel);
     job.result
-      .then(({ locked, pages, repaired }) => {
+      .then(({ locked, ...facts }) => {
         if (locked) change({ type: "state", id, state: { status: "locked", wrong: false, checking: false } });
-        else change({ type: "state", id, state: { status: "ready", pages, repaired }, password });
+        else change({ type: "state", id, state: { status: "ready", ...facts }, password });
       })
       .catch((error: unknown) => {
         const { code } = toJobError(error);
@@ -95,7 +102,7 @@ export function useFileList({ one = false }: { one?: boolean } = {}) {
         if (code === "wrong-password") change({ type: "state", id, state: { status: "locked", wrong: true, checking: false } });
         else change({ type: "state", id, state: { status: "failed", code } });
       });
-  }, []);
+  }, [kind]);
 
   const stopChecks = useCallback(() => {
     checks.current.forEach((cancel) => cancel());
