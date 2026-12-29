@@ -1,7 +1,7 @@
 import { JobError } from "@/engines/errors";
 import { MUPDF_WASM_URL } from "@/engines/mupdf/load";
 import type { PythonTask } from "@/engines/pymupdf/load";
-import type { Operation, PhotoOperation } from "./protocol";
+import type { OfficeOperation, Operation, PhotoOperation } from "./protocol";
 import { JobQueue, type JobWorker } from "./queue";
 
 let engine: Promise<WebAssembly.Module> | undefined;
@@ -35,8 +35,9 @@ export function loadMupdfOnce(onPercent: (percent: number) => void = () => {}) {
 
 const photoJobs = new Set<Operation>(["inspect-photo", "photo"] satisfies PhotoOperation[]);
 const pythonJobs = new Set<Operation>(["to-word", "to-powerpoint", "to-excel", "to-markdown"] satisfies PythonTask[]);
-/** These jobs do not wait for MuPDF. Photos and ZIPs hold no PDF, and Python brings its own copy. */
-const needsMupdf = (operation: Operation) => !photoJobs.has(operation) && !pythonJobs.has(operation) && operation !== "zip";
+const officeJobs = new Set<Operation>(["inspect-office", "office-to-pdf"] satisfies OfficeOperation[]);
+/** These jobs do not wait for MuPDF. They hold no PDF, and Python brings its own copy. */
+const needsMupdf = (operation: Operation) => !photoJobs.has(operation) && !pythonJobs.has(operation) && operation !== "zip" && operation !== "inspect-office";
 
 /** The one queue that every tool shares, so only one heavy job runs at a time. */
 export const jobQueue = new JobQueue({
@@ -47,5 +48,7 @@ export const jobQueue = new JobQueue({
       ? new Worker(new URL("../../workers/photo.worker.ts", import.meta.url), { type: "module", name: "photo" })
       : pythonJobs.has(operation)
         ? new Worker(new URL("../../workers/python.worker.ts", import.meta.url), { type: "module", name: "python" })
-        : new Worker(new URL("../../workers/pdf.worker.ts", import.meta.url), { type: "module", name: "pdf" })) as JobWorker,
+        : officeJobs.has(operation)
+          ? new Worker(new URL("../../workers/office.worker.ts", import.meta.url), { type: "module", name: "office" })
+          : new Worker(new URL("../../workers/pdf.worker.ts", import.meta.url), { type: "module", name: "pdf" })) as JobWorker,
 });

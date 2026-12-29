@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { toJobError, type ProblemCode } from "@/engines/errors";
-import { check, type CheckKind } from "./check";
+import { check, type CheckKind, type OfficeNeeds } from "./check";
 import { LARGE_FILE_BYTES } from "./limits";
 import { setWaitingFiles, waitingFiles } from "./waiting-files";
 
@@ -15,13 +15,14 @@ export type FileState =
   | { status: "scan"; pages: number; repaired: boolean }
   | {
       status: "ready";
-      /** Zero for photos, and for damaged files whose pages are not known yet. */
+      /** Zero for photos and Office files, and for damaged files whose pages are not known yet. */
       pages: number;
       repaired: boolean;
       /** Some pages are only pictures. Known in tools that work with text. */
       someScans?: boolean;
       /** Shown in place of the number of pages. */
       label?: string;
+      office?: OfficeNeeds;
     }
   | { status: "failed"; code: ProblemCode };
 

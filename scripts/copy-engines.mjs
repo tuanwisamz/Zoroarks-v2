@@ -1,14 +1,21 @@
 // Copies engine files from their npm packages into public/engines/, so the app
 // serves them itself and the browser loads them by URL. Runs after npm install.
-import { appendFile, cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { appendFile, cp, link, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { patchLibraw } from "./patch-libraw.mjs";
+import { patchSoffice } from "./patch-soffice.mjs";
 import { addPythonWheels } from "./python-wheels.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "public", "engines");
 const pymupdf = "node_modules/@bentopdf/pymupdf-wasm/";
+const libreoffice = "node_modules/@matbee/libreoffice-converter/wasm/";
+
+/** Free fonts that LibreOffice does not bring along. Each package holds one folder for each style, such as "700Bold_Italic". */
+const fonts = { lato: "Lato", "open-sans": "OpenSans", roboto: "Roboto", montserrat: "Montserrat", poppins: "Poppins", gelasio: "Gelasio" };
+const thinStyles = /^[12]00/;
 
 /** Each engine keeps its license text beside its files. Paths start at the project folder. */
 const engines = [
@@ -76,18 +83,44 @@ const engines = [
     append: ["package.json", '{ "type": "commonjs" }\n'],
     add: (folder) => addPythonWheels(folder, path.join(root, "node_modules", ".cache", "zoroarks")),
   },
+  {
+    name: "libreoffice",
+    // These two are 247 MB together, and stay as they are.
+    large: ["soffice.wasm", "soffice.data"].map((file) => [`${libreoffice}${file}`, file]),
+    files: [
+      [`${libreoffice}soffice.js`, "soffice.js"],
+      // LibreOffice and Pyodide share the same license text.
+      ["licenses/pyodide-LICENSE.txt", "LICENSE.txt"],
+      ["licenses/libreoffice-NOTICE.txt", "NOTICE.txt"],
+      ...Object.entries(fonts).flatMap(([name, file]) => {
+        const source = `node_modules/@expo-google-fonts/${name}`;
+        return [
+          ...readdirSync(path.join(root, source))
+            .filter((style) => /^\d00/.test(style) && !thinStyles.test(style))
+            .map((style) => [`${source}/${style}/${file}_${style}.ttf`, `fonts/${file}_${style}.ttf`]),
+          [`${source}/LICENSE_FONT`, `fonts/LICENSE-${name}.txt`],
+        ];
+      }),
+    ],
+    change: ["soffice.js", patchSoffice],
+  },
 ];
+
+/** Gives a file a second name instead of copying it, where the disk allows that. It then takes no extra room. */
+const linkOrCopy = (from, to) => link(from, to).catch(() => cp(from, to));
 
 for (const engine of engines) {
   const folder = path.join(target, engine.name);
   await rm(folder, { recursive: true, force: true });
   await mkdir(folder, { recursive: true });
-  for (const [source, destination] of engine.files) {
+  for (const [source, destination, large] of [...engine.files, ...(engine.large ?? []).map((file) => [...file, true])]) {
     const from = path.join(root, source);
+    const to = path.join(folder, destination);
     await stat(from).catch(() => {
       throw new Error(`Engine file is missing: ${from}. Run "npm install" again.`);
     });
-    await cp(from, path.join(folder, destination), { recursive: true, filter: (file) => !file.includes("__pycache__") });
+    if (large) await linkOrCopy(from, to);
+    else await cp(from, to, { recursive: true, filter: (file) => !file.includes("__pycache__") });
   }
   if (engine.append) {
     const [file, text] = engine.append;

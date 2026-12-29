@@ -11,7 +11,7 @@ import { loadQpdf } from "@/engines/qpdf/load";
 import { inspectForRepair, repairPdf } from "@/engines/repair";
 import type { PdfBytes } from "@/engines/source";
 import { packZip } from "@/lib/download/save";
-import type { JobInput, JobStage, NewPdf, Operation, Operations, PhotoOperation, WorkerMessage, WorkerRequest } from "@/lib/jobs/protocol";
+import type { JobInput, JobStage, NewPdf, OfficeOperation, Operation, Operations, PhotoOperation, WorkerMessage, WorkerRequest } from "@/lib/jobs/protocol";
 
 /** Runs one job. The job queue then closes the worker, which frees its memory. */
 const send = (message: WorkerMessage) => self.postMessage(message);
@@ -20,7 +20,7 @@ const report = (stage: JobStage) => (percent: number) => send({ type: "progress"
 const sourceOf = ({ file, password }: JobInput) => ({ data: file, password });
 const newPdf = (bytes: PdfBytes, pages: number): NewPdf => ({ file: new Blob([bytes], { type: "application/pdf" }), pages });
 
-type PdfRequest = Exclude<WorkerRequest, { operation: PhotoOperation | PythonTask }>;
+type PdfRequest = Exclude<WorkerRequest, { operation: OfficeOperation | PhotoOperation | PythonTask }>;
 
 async function run(request: PdfRequest): Promise<Operations[Operation]["result"]> {
   if (request.operation === "zip") return { file: await packZip(request.files, report("packing")) };

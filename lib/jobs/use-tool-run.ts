@@ -49,11 +49,13 @@ export function task<Name extends Operation>(
   about: Omit<Task, "run">,
   job: Extract<Job, { operation: Name }>,
   toResult: (result: Operations[Name]["result"]) => TaskResult,
+  /** Adds what the job still needs, right before it starts. */
+  prepare?: (job: Extract<Job, { operation: Name }>) => Promise<Extract<Job, { operation: Name }>>,
 ): Task {
   return {
     ...about,
     run(onProgress) {
-      const { result, cancel } = jobQueue.run(job, onProgress);
+      const { result, cancel } = jobQueue.run(job, onProgress, prepare);
       return { result: result.then(toResult), cancel };
     },
   };
@@ -184,7 +186,7 @@ export function useToolRun(files: FileList) {
     setPacking(0);
     setPackingProblem(undefined);
     const job = jobQueue.run({ operation: "zip", files: [...outputs.current.values()].flat() }, ({ stage, percent }) => {
-      if (stage === "packing") setPacking(percent);
+      if (stage === "packing") setPacking(percent ?? 0);
     });
     cancels.current.set("zip", job.cancel);
     job.result

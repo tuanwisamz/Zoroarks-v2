@@ -18,7 +18,7 @@ export function PasswordForm({ fileName, wrong, checking, onUnlock }: PasswordFo
   const [shown, setShown] = useState(false);
   const id = useId();
   return (
-    <Message kind="lock" title="This PDF is locked.">
+    <Message kind="lock" title="This file is locked.">
       <form
         className={styles.form}
         onSubmit={(event) => {

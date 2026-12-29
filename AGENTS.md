@@ -2,7 +2,7 @@
 
 Instructions for AI coding agents working on Zoroarks, a web app that converts and organizes documents and images inside the browser. It has no backend.
 
-**Current state:** Phases 1 to 3 are built: Merge, split, remove, extract, reorder, rotate, crop, page numbers, image converter, compress, repair, and PDF to Word, PowerPoint, Excel and Markdown. The other 3 tools are shown on the home page as "Not ready yet". Check that a file, folder or package exists before relying on it, and update this line when a tool is finished.
+**Current state:** All 4 phases are built, and all 18 tools work. Check that a file, folder or package exists before relying on it.
 
 The project was first planned as a Windows desktop app. That plan is dropped. Ignore Tauri, Rust, installers and Microsoft Office if you find them in the Git history.
 
@@ -72,7 +72,14 @@ When asking, recommend one option and say why.
 
 ## Known traps
 
-- **LibreOffice is not used in the app yet.** It passed an early test outside the app, with limits: read "early test results" in ARCHITECTURE.md first. Prove an engine on real files before building a screen around it.
+- **LibreOffice opens damaged and wrong files without a word.** `engines/office/open.ts` looks inside the file first. Never skip it.
+- **LibreOffice needs its six changes** in `scripts/patch-soffice.mjs`. Without the ones about threads it works in a quick test, then stops for good on a busy computer. After an update, start at least 6 at the same time, several times.
+- **Use a new LibreOffice for each file,** and end the worker afterwards. Its own way to close hangs.
+- **LibreOffice never asks for a password here.** `engines/office/unlock.ts` opens locked files.
+- **LibreOffice looks for fonts once, at the start.** Fonts and the rules for replacing them must be written before that.
+- **`soffice.wasm` and `soffice.data` in `public/engines/` are the same files as in `node_modules`** (hard links). Never change them there.
+- **Restart `npm start` after `npm run build`.** An older server answers with errors.
+- **Prove an engine on real files** before building a screen around it.
 - **Do not go back to pdf2docx or PyMuPDF4LLM.** They lost text and table columns, and were many times slower. Our own code in `engines/pymupdf/python/` replaced them.
 - **After changing a Python file, run `node scripts/copy-engines.mjs`.** The app and the tests use the copy in `public/engines/pymupdf/`.
 - **Word breaks lines on its own.** One extra line pushes text to a new page. After any change in `layout.py` or `to_word.py`, open several results in Microsoft Word and compare the number of pages with the PDF.

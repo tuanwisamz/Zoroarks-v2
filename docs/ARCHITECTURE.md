@@ -11,9 +11,9 @@ A web app that converts and organizes documents and images inside the browser. I
 | Organize, page numbers, repair, compress | High | Very large files |
 | Images | High | New cameras may need a newer LibRaw |
 | PDF to Word, PowerPoint, Excel, Markdown | High for most files | Complex layouts and tables without lines |
-| Word, PowerPoint, Excel to PDF | High for simple files | Size, memory and missing fonts |
+| Word, PowerPoint, Excel to PDF | High for most files | Fonts that are not free, and memory |
 
-This is based on research from December 2026. **The tools of Phases 1 to 3 have been built and tested so far.** See [Merge](#merge-test-results), [Page tools](#page-tools-test-results), [Compress and repair](#compress-and-repair-test-results), [Photos](#photos-test-results) and [PDF to Office and Markdown](#pdf-to-office-and-markdown-test-results) for the results. The engine for Phase 4 passed an [early test](#office-to-pdf-early-test-results).
+This is based on research from December 2026. **All 18 tools have been built and tested.** See [Merge](#merge-test-results), [Page tools](#page-tools-test-results), [Compress and repair](#compress-and-repair-test-results), [Photos](#photos-test-results), [PDF to Office and Markdown](#pdf-to-office-and-markdown-test-results) and [Office to PDF](#office-to-pdf-test-results) for the results.
 
 ## Goals
 
@@ -75,7 +75,8 @@ Sizes are before compression.
 | Write Word files | python-docx, lxml, typing_extensions | same | in the 31 MB | MIT, BSD-3-Clause, PSF |
 | Write PowerPoint files | python-pptx | none, see below | 0.5 MB | MIT |
 | Write Excel files | openpyxl, et_xmlfile | none, see below | 0.3 MB | MIT |
-| Word, PowerPoint, Excel to PDF | LibreOffice | `@matbee/libreoffice-converter` | 236 MB | MPL-2.0 |
+| Word, PowerPoint, Excel to PDF | LibreOffice, started by our own code in `engines/libreoffice/`. MuPDF.js checks the result | `@matbee/libreoffice-converter` | 236 MB | MPL-2.0 |
+| Free fonts for Office files | Lato, Open Sans, Roboto, Montserrat, Poppins, Gelasio | `@expo-google-fonts/*`, one package for each | 13 MB | Open Font License |
 
 Pyodide runs Python inside the browser. Users do not install Python or LibreOffice.
 
@@ -124,9 +125,9 @@ Cancelling a job closes its worker straight away.
 app/              pages, one per tool
 components/       shared interface parts
 lib/              job queue, file checks, page previews, saving
-workers/          Web Workers: pdf.worker.ts, photo.worker.ts and python.worker.ts run one job, preview.worker.ts draws pages
+workers/          Web Workers: pdf.worker.ts, photo.worker.ts, python.worker.ts and office.worker.ts run one job, preview.worker.ts draws pages
 engines/          one small module per engine, plus the work that combines them. engines/pymupdf/python/ holds our Python code
-scripts/          engine copying, the Python packages, the LibRaw change, and starting Next.js on this computer only
+scripts/          engine copying, the Python packages, the changes to LibRaw and LibreOffice, and starting Next.js on this computer only
 licenses/         license texts that an engine's package leaves out
 public/engines/   engine files copied during setup, not in Git
 tests/            quality checks
@@ -148,9 +149,9 @@ This is a plain summary, not legal advice.
 
 | Risk | Plan |
 |---|---|
-| LibreOffice is about 240 MB and uses almost 2 GB of memory while it works | Build it last, load it only when needed, and show progress |
-| LibreOffice's script runs text as code, which the security policy blocks | Change two places while copying, as for LibRaw. This worked in the early test |
-| Office files that use fonts the engine lacks will look different | Include free look-alike fonts, and tell users |
+| LibreOffice is about 240 MB and uses 1 to 2 GB of memory while it works | It loads only when a file is converted. The copy in `public/engines/` shares its space on disk with the package |
+| LibreOffice's script runs text as code, and could stop for good on a busy computer | `scripts/patch-soffice.mjs` makes six changes while copying, and stops if a new version differs |
+| Office files that use fonts the engine lacks will look different | Free look-alike fonts, a message that names every replaced font, and the choice to use the fonts of the computer |
 | Large files can run out of memory | Warn early, one job at a time, show a clear message |
 | The LibreOffice, PyMuPDF and qpdf packages are run by small teams | Lock the versions, and keep each engine replaceable |
 | The browser build of PyMuPDF is older than the normal one, and its makers call browser support experimental | The unit tests start the same files as the app, so an update that breaks something shows up |
@@ -316,32 +317,61 @@ On a laptop with 16 GB of memory. The first three jobs were measured with both b
 - Before the memory was reduced, two browsers with the 395 MB file crashed when they worked at the same time. On a computer with less memory, one may be enough. Close other programs for files this large.
 - **MuPDF unpacks every picture to find its number.** `placed_pictures` in `pictures.py` avoids that for large ones.
 
-## Office to PDF: early test results
+## Office to PDF: test results
 
-Tested in December 2026 in Chromium, Edge and Firefox, **outside the app**. The tools themselves are not built yet. Only three files were used: one Word, one PowerPoint and one Excel file. The new PDFs were compared with the ones Microsoft Office makes.
+Tested in December 2026 in Chromium, Edge and Firefox, with real files, files made by Microsoft Office for the tests, and generated ones. Several results were compared with the PDFs that Microsoft Office makes from the same files.
 
-| | |
-|---|---|
-| Verdict | **Yes, with limits** |
-| Start | 1 to 2 seconds |
-| Start and one file | 2 to 4 seconds |
-| Most memory used (Edge) | 1.9 GB |
-| Works with the app's security policy | Only after changing two places in `soffice.js` |
+**How it works**
 
-- The Word file came out almost the same as from Microsoft Word. The slides kept their layout.
-- Missing fonts are the main difference. Lato was replaced and lost its bold, and so did bold Calibri. The Excel file took 6 pages instead of 5. Add free fonts such as Carlito Bold and Lato.
-- **Use a fresh engine for each file.** That worked 24 times out of 24. One engine used for several files got stuck once.
-- The package's own `destroy()` hangs, so end the worker instead.
-- `soffice.js` runs text as code in two places, as LibRaw does. Change them while copying, as `scripts/patch-libraw.mjs` does.
+1. Our own code in `engines/office/` looks inside the file first: is it whole, locked, and of the right kind? Which fonts does it use? LibreOffice does not tell. It opens damaged files without a word, and makes a PDF from almost anything, even program code.
+2. A new LibreOffice starts for each file, with the fonts that file needs.
+3. MuPDF.js opens the new PDF. It counts the pages, and looks for letters that became empty boxes.
 
-**Not tested:** locked Office files, macros, wide sheets and very large files.
+**Fonts**
 
-## Test these first
+- LibreOffice brings free fonts that are exactly as wide as Arial, Times New Roman, Courier New, Calibri and Cambria. Gelasio does the same for Georgia.
+- Every other font that is not free gets the closest free one, chosen by comparing the width of a sentence. The list is in `engines/libreoffice/fonts.ts`. The user is told which fonts were replaced.
+- **Use fonts from this computer:** in Chrome and Edge, the user can lend their own fonts. It is off at first, the browser asks as well, and only the fonts that the file uses are read. They never leave the browser. Firefox cannot do this.
+- No font for Chinese, Japanese, Korean, Thai or most Indian scripts is included, because they are large. Without the fonts of the computer these letters become empty boxes, and the user is told on which pages.
 
-Each is a small experiment, best done before building the screens that depend on it.
+**Word**
 
-1. Office to PDF with wide sheets, locked files and very large files
-2. Which free fonts come closest to Calibri, Cambria and Lato
+- A document with other line breaks than in Word can end a page at another line. This happens mostly when a font was replaced.
+
+**PowerPoint**
+
+- One slide becomes one page. Hidden slides are left out, as in PowerPoint, and the user is told how many.
+
+**Excel**
+
+- **Fit all columns on the page** (chosen at first) changes only sheets that are too wide. They get turned sideways and smaller. Sheets whose author already made them fit are left alone.
+- **Same as Excel prints it** changes nothing. **Each sheet on one page** makes the page as large as the sheet.
+- For XLSX, our own code sets this in a copy of the file before LibreOffice opens it. Short dates and the paper size follow the region of the browser, as they do in Excel.
+
+**Locked files**
+
+- LibreOffice asks for passwords in a way that does not work here, so our own code opens files locked by Office 2007 and newer.
+- **Files locked in the old formats (DOC, XLS, PPT) cannot be opened.** The user is asked to save them without a password in Microsoft Office first. For XLS, this shows only after the start, because workbooks with a protected structure look the same from outside.
+
+**The start of LibreOffice**
+
+- Its helper threads cannot read files themselves. One of them looked through all fonts by asking the main thread 65,000 times, which took minutes on a busy computer or never ended. `scripts/patch-soffice.mjs` makes it wait, so the main thread does it alone. Before, 6 of 7 engines that started together got stuck. Afterwards, 28 out of 28 worked.
+- LibreOffice does not say how far it is, so the app shows the seconds that have passed.
+
+**Not tested:** macros (they never run), files from LibreOffice itself, text from top to bottom, macOS and Linux, and files locked by a real Office 2007. Files locked in the same way were made for the tests.
+
+### Measured limits
+
+On a laptop with 16 GB of memory:
+
+| Job | Chromium | Edge | Firefox |
+|---|---|---|---|
+| 5 pages of Word | 4 seconds | 5 seconds | 9 seconds, 2.2 GB |
+| 1 slide | 3 seconds | 4 seconds | 7 seconds |
+| 583 pages of Word | 18 seconds, 1.0 GB | 20 seconds | 33 seconds |
+| 20,000 rows of Excel, almost 400 pages | 10 seconds, 1.1 GB | 13 seconds | 16 seconds |
+
+The memory is that of the whole browser. Edge, and the large files in Firefox, were timed only.
 
 ## Sources
 

@@ -6,9 +6,11 @@
 
 | # | Feature | Input | Notes |
 |---|---|---|---|
-| 1 | Word to PDF | DOC, DOCX | Keeps the layout as close to the original as possible |
-| 2 | PowerPoint to PDF | PPT, PPTX | One slide becomes one page |
-| 3 | Excel to PDF | XLS, XLSX | Includes a "fit to page" option for wide sheets |
+| 1 | Word to PDF | DOC, DOCX | Keeps the layout as close to the original as possible. Says which fonts were replaced |
+| 2 | PowerPoint to PDF | PPT, PPTX | One slide becomes one page. Hidden slides are left out |
+| 3 | Excel to PDF | XLS, XLSX | Wide sheets fit on the page, print as in Excel, or get one large page each |
+
+In Chrome and Edge, these three tools can use the fonts of the computer, but only after the user chooses that. Files with a password are opened, except the ones locked in the old formats (DOC, PPT, XLS). Those need to be saved without a password in Microsoft Office first.
 
 ## Convert from PDF
 
@@ -70,7 +72,7 @@ Photo quality rules:
 
 - Drag and drop, and a button to pick files. The home page takes files too, and the tool that opens next receives them
 - Several files at once, shown in a clear list where files can be removed. Remove, extract, reorder and crop open one PDF at a time, because they work on its pages. Rotate takes several only when it turns whole files
-- A password prompt for locked PDFs, with a warning that the output is not password-protected
+- A password prompt for locked files, with a warning that the output is not password-protected
 - A warning before starting a file that is likely too large for the browser
 
 **While it runs**
@@ -103,7 +105,7 @@ Finish and check one phase before starting the next.
 - [ ] Works on small, large (500+ pages) and complex files
 - [ ] A file that is too large gives a clear message instead of a crashed tab
 - [ ] Handles damaged files without crashing
-- [ ] Asks for the password of a locked PDF, and handles a wrong one or a cancel
+- [ ] Asks for the password of a locked file, and handles a wrong one or a cancel
 - [ ] Word, PowerPoint and Excel files open correctly in Microsoft Office and LibreOffice
 - [ ] PDFs open correctly in a browser and a PDF reader
 - [ ] Output has been compared with the original by eye

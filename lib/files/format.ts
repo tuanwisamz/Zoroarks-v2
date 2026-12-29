@@ -14,6 +14,9 @@ export function formatSize(bytes: number): string {
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${count.toLocaleString("en")} ${count === 1 ? one : many}`;
 
+/** "a", "a and b", or "a, b and c". */
+export const listOf = (words: string[]) => (words.length < 2 ? words.join() : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
+
 const LONG_NAME = 16;
 const KEPT_END = 12;
 
@@ -36,6 +39,5 @@ export function pageList(pages: number[]): string {
   }
   if (groups.length > MOST_GROUPS) return plural(pages.length, "page");
   const words = groups.flatMap(([first, last]) => (last - first > 1 ? [`${first}-${last}`] : last > first ? [`${first}`, `${last}`] : [`${first}`]));
-  const last = words.pop();
-  return `${pages.length === 1 ? "Page" : "Pages"} ${words.length > 0 ? `${words.join(", ")} and ${last}` : last}`;
+  return `${pages.length === 1 ? "Page" : "Pages"} ${listOf(words)}`;
 }

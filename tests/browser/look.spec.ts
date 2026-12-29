@@ -65,11 +65,11 @@ test("opens in light mode, and remembers dark mode without flashing", async ({ p
   await expect(page.getByRole("switch", { name: "Dark mode" })).toBeChecked();
 });
 
-test("shows all 18 tools, and opens only the finished ones", async ({ page }) => {
+test("shows all 18 tools, and every one can be opened", async ({ page }) => {
   await openPage(page, "/");
   await expect(page.locator("main").getByRole("listitem")).toHaveCount(18);
-  await expect(page.locator("main").getByRole("link")).toHaveCount(15);
-  await expect(page.getByText("Not ready yet")).toHaveCount(3);
+  await expect(page.locator("main").getByRole("link")).toHaveCount(18);
+  await expect(page.getByText("Not ready yet")).toHaveCount(0);
   for (const width of [1280, 960, 700]) {
     await page.setViewportSize({ width, height: 800 });
     expect(await scrollsSideways(page)).toBe(false);

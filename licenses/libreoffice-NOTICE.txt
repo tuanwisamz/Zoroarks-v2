@@ -1,0 +1,23 @@
+Zoroarks uses these programs and fonts to turn Word, PowerPoint and Excel files into PDFs.
+
+LibreOffice
+  License: Mozilla Public License, version 2.0. See LICENSE.txt.
+  It includes parts under other free licenses. The full list: https://www.libreoffice.org/about-us/licenses/
+  Source code: https://git.libreoffice.org/core
+  Browser build: npm package @matbee/libreoffice-converter 2.7.2
+  Changed by Zoroarks: soffice.js, by scripts/patch-soffice.mjs in the source code of Zoroarks.
+
+Fonts inside soffice.data
+  Under the SIL Open Font License 1.1, https://openfontlicense.org: Liberation, Carlito, Noto, Gentium,
+  Linux Libertine, Linux Biolinum, Alef, Amiri, David Libre, Frank Ruhl Hofshi, Miriam Libre, Reem Kufi,
+  Rubik and Scheherazade.
+  Under the Apache License 2.0: Caladea.
+  Under the Bitstream Vera license, https://dejavu-fonts.github.io/License.html: DejaVu.
+  Under the GNU GPL with an exception for documents that use the font: the Culmus fonts David CLM,
+  Frank Ruehl CLM, Miriam CLM, Miriam Mono CLM and Nachlieli CLM.
+  Under the Mozilla Public License 2.0: OpenSymbol, which is part of LibreOffice.
+
+Fonts in the folder "fonts"
+  Lato, Open Sans, Roboto, Montserrat, Poppins and Gelasio, under the SIL Open Font License 1.1.
+  Each license text is in the same folder.
+  Packages: npm @expo-google-fonts/lato, open-sans, roboto, montserrat, poppins and gelasio.

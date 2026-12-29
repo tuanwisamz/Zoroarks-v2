@@ -119,6 +119,7 @@ Used by remove, extract, reorder, rotate and crop.
 ### Compress and repair
 
 - **Compress:** low, medium (chosen at first) or high, with one sentence about the chosen level. The size now is shown above. Each finished file says how much smaller it is than the original.
+- **Word, PowerPoint and Excel to PDF:** a checkbox, "Use fonts from this computer", unticked at first. In Firefox, one sentence takes its place, because Firefox cannot do this. Excel also has three choices for wide sheets, with one sentence about the chosen one. Each finished file names the fonts that were replaced, and warns about letters that could not be drawn.
 - **Repair:** no options. A file that cannot be read shows "Damaged" in its row and can still be started, because that is what this tool is for. Each finished file says what was found: no damage, how many pages came back, or how many came back empty.
 
 ### Progress and results
@@ -127,7 +128,7 @@ Used by remove, extract, reorder, rotate and crop.
 
 **Layout:** Replaces the file list in the same place, so files keep their order.
 
-- **Working:** each row shows a thin progress line, a percentage and a status in words. "Cancel" takes the start button's place.
+- **Working:** each row shows a thin progress line, a percentage and a status in words. When an engine cannot say how far it is, the seconds that have passed take the place of the percentage. "Cancel" takes the start button's place.
 - **Done:** each finished row shows a check mark, the new size and "Download".
 - **All done:** "Download all as ZIP" becomes the main action when there are two or more files. "Start again" sits beside it as a secondary button.
 - **Failed:** the error appears inside that file's row. The other files continue and can still be downloaded.
@@ -138,7 +139,7 @@ Every message has an icon and words. Messages about one file appear inside its r
 
 | Moment | Must say | Look |
 |---|---|---|
-| Locked PDF | Ask for the password. The new file will not be protected | In the file's row: lock icon, password field with a show button, and "Unlock". The protection note sits below the field in normal text |
+| Locked file | Ask for the password. The new file will not be protected | In the file's row: lock icon, password field with a show button, and "Unlock". The protection note sits below the field in normal text |
 | Scanned PDF | This file has no real text, so the result will hold pictures of the pages. Continue or cancel | In the file's row: warning icon, with "Continue" and "Cancel". Tools that need text show an error instead |
 | File may be too large | It may fail in the browser. Continue or cancel | In the file's row: warning icon and file size, with "Continue" and "Cancel" |
 | Engine loading | What is loading, and its progress | In the options panel, above the start button: the name of what is loading, a progress line and a percentage |

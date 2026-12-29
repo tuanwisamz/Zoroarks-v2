@@ -3,6 +3,9 @@ import type { MergeStage } from "@/engines/merge";
 import type { CompressLevel } from "@/engines/mupdf/shrink-pictures";
 import type { PageEdit } from "@/engines/mupdf/edit-pages";
 import type { PdfFacts } from "@/engines/mupdf/open";
+import type { Script } from "@/engines/office/fonts-used";
+import type { OfficeApp, OfficeEnding } from "@/engines/office/open";
+import type { OfficeChoices, OfficeResult } from "@/engines/office/to-pdf";
 import type { NewPhoto, PhotoChoices } from "@/engines/photos/convert";
 import type { PhotoKind } from "@/engines/photos/kinds";
 import type { PythonFacts, PythonSource } from "@/engines/pymupdf/convert";
@@ -16,6 +19,16 @@ export interface JobInput {
 export interface NewPdf {
   file: Blob;
   pages: number;
+}
+
+/** What the page knows about an Office file before the work starts. */
+export type OfficeInspection = { locked: true } | { locked: false; ending: OfficeEnding; fonts: string[]; scripts: Script[] };
+
+/** One font file from the user's computer. */
+export interface SharedFont {
+  family: string;
+  name: string;
+  file: Blob;
 }
 
 type NewFrom<Task extends PythonTask> = { file: Blob } & PythonFacts[Task];
@@ -40,6 +53,11 @@ export interface Operations {
   "to-markdown": { request: { input: JobInput }; result: NewFrom<"to-markdown"> };
   "inspect-photo": { request: { file: Blob }; result: { kind: PhotoKind } };
   photo: { request: { file: Blob; choices: PhotoChoices }; result: NewPhoto };
+  "inspect-office": { request: { input: JobInput; app: OfficeApp }; result: OfficeInspection };
+  "office-to-pdf": {
+    request: { input: JobInput; app: OfficeApp; choices: OfficeChoices; fonts: SharedFont[] };
+    result: { file: Blob } & Omit<OfficeResult, "bytes">;
+  };
   zip: { request: { files: { name: string; file: Blob }[] }; result: { file: Blob } };
 }
 
@@ -49,6 +67,9 @@ export type Job = {
   [Name in Operation]: { operation: Name } & Operations[Name]["request"];
 }[Operation];
 
+/** Done by workers/office.worker.ts. */
+export type OfficeOperation = "inspect-office" | "office-to-pdf";
+
 /** Done by workers/photo.worker.ts. Python jobs are done by workers/python.worker.ts, and all others by workers/pdf.worker.ts. */
 export type PhotoOperation = "inspect-photo" | "photo";
 
@@ -56,7 +77,8 @@ export type JobStage = "waiting" | "loading" | "working" | "writing" | "packing"
 
 export interface JobProgress {
   stage: JobStage;
-  percent: number;
+  /** Left out when the engine cannot say how far it is. */
+  percent?: number;
 }
 
 /** Sent to a worker once, when its job starts. Jobs without PDFs get no PDF engine. */

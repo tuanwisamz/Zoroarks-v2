@@ -13,9 +13,9 @@ export const toolGroups: ToolGroup[] = ["Convert to PDF", "Convert from PDF", "I
 
 /** All 18 tools, in the order of docs/FEATURES.md. */
 export const tools = [
-  { id: "word-to-pdf", name: "Word to PDF", description: "Turn DOC and DOCX files into PDFs", group: "Convert to PDF", ready: false },
-  { id: "powerpoint-to-pdf", name: "PowerPoint to PDF", description: "One slide becomes one page", group: "Convert to PDF", ready: false },
-  { id: "excel-to-pdf", name: "Excel to PDF", description: "Fit wide sheets to the page", group: "Convert to PDF", ready: false },
+  { id: "word-to-pdf", name: "Word to PDF", description: "Turn DOC and DOCX files into PDFs", group: "Convert to PDF", ready: true },
+  { id: "powerpoint-to-pdf", name: "PowerPoint to PDF", description: "One slide becomes one page", group: "Convert to PDF", ready: true },
+  { id: "excel-to-pdf", name: "Excel to PDF", description: "Fit wide sheets to the page", group: "Convert to PDF", ready: true },
   { id: "pdf-to-word", name: "PDF to Word", description: "Get a document you can edit", group: "Convert from PDF", ready: true },
   { id: "pdf-to-powerpoint", name: "PDF to PowerPoint", description: "One page becomes one slide", group: "Convert from PDF", ready: true },
   { id: "pdf-to-excel", name: "PDF to Excel", description: "Take tables out of a PDF", group: "Convert from PDF", ready: true },

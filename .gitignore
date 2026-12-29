@@ -17,6 +17,9 @@ tests/*.pdf
 tests/*.docx
 tests/*.pptx
 tests/*.xlsx
+tests/*.doc
+tests/*.ppt
+tests/*.xls
 tests/*.csv
 # Photos can hold the place where they were taken
 tests/*.cr3

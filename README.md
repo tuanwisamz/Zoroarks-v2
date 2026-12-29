@@ -2,7 +2,7 @@
 
 A web app for converting and organizing PDFs, Office documents and photos. It runs on your own computer, inside your browser. Your files are never uploaded.
 
-> **Status: early.** 15 of the 18 tools work. Turning Word, PowerPoint and Excel files into PDFs is not built yet.
+> **Status: all 18 tools work.** They were tested on Windows, in Chrome, Edge and Firefox.
 
 ## Why Zoroarks
 
@@ -13,11 +13,9 @@ A web app for converting and organizing PDFs, Office documents and photos. It ru
 
 ## Features
 
-Ready now: everything except the first group, which is planned.
-
 | Group | Tools |
 |---|---|
-| Convert to PDF | Word, PowerPoint, Excel |
+| Convert to PDF | Word (DOC, DOCX), PowerPoint (PPT, PPTX), Excel (XLS, XLSX) |
 | Convert from PDF | Word, PowerPoint, Excel, Markdown |
 | Images | Convert CR3, other RAW, HEIC, PNG and JPG files to PNG or JPG |
 | Organize PDFs | Merge, split, remove pages, extract pages, reorder pages, rotate, crop |
@@ -51,11 +49,12 @@ Press Ctrl+C in the terminal to stop it. Next time, only steps 3 and 4 are neede
 - **Computers only.** Phones and tablets are not supported.
 - **There is no public website.** You run Zoroarks yourself.
 - **Very large files may fail.** A browser tab can use only a limited amount of memory.
-- **Office to PDF needs a lot of memory.** It runs a full copy of LibreOffice, about 240 MB on disk and almost 2 GB of memory while it works. You do not need Microsoft Office.
-- **Complex files will not convert perfectly.** Compare the result with your PDF before you use it. Zoroarks tells you which pages were difficult.
+- **Office to PDF needs a lot of memory.** It runs a full copy of LibreOffice, about 240 MB on disk and 1 to 2 GB of memory while it works. You do not need Microsoft Office.
+- **Fonts that are not free are replaced** when you turn Office files into PDFs, and Zoroarks tells you which ones. In Chrome and Edge you can tick "Use fonts from this computer" to keep the original look. Chinese, Japanese, Korean, Thai and most Indian letters need this.
+- **Complex files will not convert perfectly.** Compare the result with your original before you use it. When you convert from PDF, Zoroarks tells you which pages were difficult.
 - **Charts, drawings and formulas become pictures** when you turn a PDF into a Word file.
 - **Scanned PDFs do not convert to editable text.** They contain pictures of text, not real text, and Zoroarks does not read text from pictures. It tells you before it starts.
-- **Locked PDFs need their password.** Zoroarks will ask for it and never save it. The new file will not be password-protected.
+- **Locked files need their password.** Zoroarks will ask for it and never save it. The new file will not be password-protected. DOC, PPT and XLS files with a password cannot be opened. Save them without one in Microsoft Office first.
 - **Converted photos keep their hidden data** by default, including location. You can choose to remove it.
 - **RAW photos look as the camera made them.** Zoroarks uses the full-size picture that many cameras store inside the RAW file. If there is none, it develops the photo itself, so the colors can differ a little from the camera's own.
 - **Repair cannot bring back what is gone.** It saves every page that is still in the damaged file.

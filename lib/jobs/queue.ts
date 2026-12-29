@@ -34,6 +34,8 @@ export class JobQueue {
   run<Name extends Operation>(
     job: Extract<Job, { operation: Name }>,
     onProgress: (progress: JobProgress) => void = () => {},
+    /** Completes the job when it is its turn, so what it needs does not wait in memory. */
+    prepare: (job: Extract<Job, { operation: Name }>) => Promise<Extract<Job, { operation: Name }>> = async () => job,
   ): JobHandle<Name> {
     const { promise, resolve, reject } = Promise.withResolvers<Operations[Name]["result"]>();
     let worker: JobWorker | undefined;
@@ -56,7 +58,8 @@ export class JobQueue {
           onProgress({ stage: "loading", percent: 0 });
           this.setup
             .loadEngine(job.operation, (percent) => !ended && onProgress({ stage: "loading", percent }))
-            .then((mupdf) => {
+            .then(async (mupdf) => {
+              const complete = await prepare(job);
               if (ended) return;
               worker = this.setup.createWorker(job.operation);
               worker.onmessage = ({ data }) => {
@@ -67,7 +70,7 @@ export class JobQueue {
               };
               worker.onerror = (event) => fail(new JobError("engine-failed", undefined, event.message));
               onProgress({ stage: "working", percent: 0 });
-              worker.postMessage({ ...job, mupdf });
+              worker.postMessage({ ...complete, mupdf });
             })
             .catch(fail);
         }),

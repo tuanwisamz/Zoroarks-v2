@@ -70,7 +70,7 @@ describe("job queue", () => {
 
   it("cancels a running job at once and ignores what it says later", async () => {
     const { workers, inspect, started } = setup();
-    const progress: number[] = [];
+    const progress: (number | undefined)[] = [];
     const job = inspect(({ percent }) => progress.push(percent));
     await started(1);
     job.cancel();

@@ -16,6 +16,13 @@ export type ProblemCode =
   | "scan"
   | "no-text"
   | "no-tables"
+  | "not-word"
+  | "not-powerpoint"
+  | "not-excel"
+  | "damaged-office"
+  | "locked-old-office"
+  | "no-slides"
+  | "hidden-slides"
   | "engine-load"
   | "engine-failed"
   | "cancelled";
